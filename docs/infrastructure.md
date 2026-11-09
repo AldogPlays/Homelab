@@ -100,7 +100,7 @@ Each application has its own service identity and dataset access. Effective acce
 
 The [permissions procedure](troubleshooting.md#storage-permissions) explains how to inspect effective access without recursively changing the storage tree.
 
-The mirror protects against a single data-drive failure. [Backups and snapshots](backups.md) covers local history, database exports, exclusions, and recovery limits.
+My mirror protects me against a single data-drive failure. I describe local history, database exports, exclusions, and recovery limits in [backups and snapshots](backups.md).
 
 ## Prometheus
 

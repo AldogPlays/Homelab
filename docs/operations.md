@@ -19,7 +19,7 @@ These are my notes for checking apps, working in the right shell, and deploying 
 | Git authentication fails | [Git authentication](#git-authentication) |
 | Recover a database | [PostgreSQL recovery](postgres-recovery.md) |
 
-The [retirement checklist](migrations.md#local-ai-retirement) tracks the remaining DNS, proxy, storage, and Prometheus work after removing the AI apps.
+I track the remaining DNS, proxy, storage, and Prometheus work from removing the AI apps in my [retirement checklist](migrations.md#local-ai-retirement).
 
 Use [backups](backups.md#check-the-setup) to check protection jobs and [networking](networking.md) for the address/DNS reference.
 
@@ -87,7 +87,7 @@ The placeholder must be replaced with the app directory. Keep app directories at
 
 Use the TrueNAS WebUI, CLI, or API for system configuration; avoid editing appliance-managed system files directly.
 
-I keep documentation edits separate from deployment work. Changing Compose, Dockerfiles, Caddy configuration, maintenance scripts, or live infrastructure requires explicit approval.
+I keep documentation edits separate from deployment work. Before changing Compose, Dockerfiles, Caddy configuration, maintenance scripts, or live infrastructure, I review the affected services, data, and recovery steps.
 
 <details>
 <summary>Deployment checks</summary>
@@ -100,13 +100,13 @@ I keep documentation edits separate from deployment work. Changing Compose, Dock
 4. Deploy through TrueNAS, then verify application behavior and persistence.
 5. For migrations, retain the previous state until the replacement is verified.
 
-The `tank/Apps` migration is complete, and that dataset has been deleted. Use current backups for recovery. The [migration history](migrations.md) describes what was retained, reset, and retired.
+I completed the `tank/Apps` migration and deleted that dataset. I use current backups for recovery. In my [migration history](migrations.md), I record what I retained, reset, and retired.
 
 </details>
 
 ## Media stack setup
 
-I installed the [Arr stack](../arr/compose.yaml) through TrueNAS and finished the core setup on November 8, 2026. All seven services are running. Profilarr, FlareSolverr, and Seerr also reported healthy; the other four do not have Compose health checks. I use Seerr for requests, Sonarr/Radarr for downloads and imports, and Jellyfin for playback. The [service guide](services.md#media-automation) shows how they fit together.
+I installed the [Arr stack](../arr/compose.yaml) through TrueNAS and finished the core setup on November 8, 2026. All seven services are running. Profilarr, FlareSolverr, and Seerr also reported healthy; the other four do not have Compose health checks. I use Seerr for requests, Sonarr/Radarr for downloads and imports, and Jellyfin for playback. I explain how they fit together in my [service guide](services.md#media-automation).
 
 ### Before deployment
 

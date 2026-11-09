@@ -2,9 +2,9 @@
 
 > [Homelab](../README.md)
 
-I keep 14 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). This page covers what I use them for and the clients I connect with. Each app name links to its Compose file. Those files hold the image versions, ports, mounts, and service identities—the users and groups the containers run as. The [Caddyfile](../caddy/Caddyfile) holds the web names and proxy routes.
+I keep 14 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
 
-Open WebUI, LiteLLM, and SearXNG have been removed from TrueNAS and this repository. The [retirement notes](migrations.md#local-ai-retirement) track the remaining DNS, proxy, and Prometheus cleanup.
+I removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and this repository. I track the remaining DNS, proxy, and Prometheus cleanup in my [retirement notes](migrations.md#local-ai-retirement).
 
 My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, DNS, and remote access. The [operations notes](operations.md) cover deployment and checks.
 
@@ -167,8 +167,8 @@ Compose files reference external environment/secret files or mounted configurati
 
 ### Check the running application
 
-Public URLs, listen ports, proxy trust, and authentication can depend on runtime settings as well as Compose. The repository describes the intended deployment; verify the running app before changing it. PostgreSQL and cache services have no host port publications in these stacks.
+I check runtime settings as well as Compose because public URLs, listen ports, proxy trust, and authentication can depend on both. The repository records my intended deployment, so I verify the running app before changing it. I don't publish host ports for PostgreSQL or cache services in these stacks.
 
-Nextcloud's cron service shares the application's HTML/data mounts. Moving it requires keeping the files and database consistent with each other; old cutover comments in source describe the completed migration.
+Nextcloud's cron service shares the application's HTML/data mounts. If I move it, I need to keep the files and database consistent with each other. I left comments about the completed migration in the source.
 
 </details>

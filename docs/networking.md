@@ -21,7 +21,7 @@ flowchart TD
     class Hermes router
 ```
 
-This shows how the networks fit together, rather than the physical wiring. I haven't documented the switch-port assignments or detailed firewall rules between networks. Printer and TV-to-Jellyfin access requirements, including device addresses, network placement, and the required firewall rules, are also not documented here.
+I use this diagram to show how the networks fit together, rather than to document the physical wiring. I haven't recorded switch-port assignments or detailed firewall rules between networks. I also still need to document the addresses, network placement, and firewall rules I need for printer and TV-to-Jellyfin access.
 
 Prometheus currently prefers Ethernet over Wi-Fi. These are the last recorded Ubuntu settings; its planned gaming OS has not been installed.
 

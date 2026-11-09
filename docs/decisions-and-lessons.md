@@ -68,7 +68,7 @@ I keep configuration, app state, user files, and backups in separate places so t
 
 Those locations still share the same pool. Separating them does not create an independent backup.
 
-The mirror provides disk redundancy. Periodic snapshots add local history, and native PostgreSQL exports create application database archives.
+My mirror provides disk redundancy. I use periodic snapshots for local history and native PostgreSQL exports for application database archives.
 
 PostgreSQL tools can check that an archive is readable, and checksums detect changes to its files. I haven't completed a full restore test or made an independent copy, so neither recovery nor protection from losing the pool is established by those checks.
 

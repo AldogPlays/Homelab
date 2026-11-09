@@ -30,7 +30,7 @@ Hermes connects the lab and TrueNAS hosts applications and data. The [Prometheus
 | Personal projects | Crafty 4 for Minecraft; LubeLogger for truck maintenance, modifications, and fuel |
 | Supporting services | Caddy, code-server, and qBittorrent with Gluetun/PIA |
 
-The [service guide](docs/services.md) covers dependencies, clients, and links to my 14 Compose stacks. I use the [media-automation stack](docs/services.md#media-automation) for movie/TV requests, downloads, and subtitles, with Jellyfin for playback. My [setup notes](docs/operations.md#media-stack-setup) cover its connections, quality profiles, and remaining checks. The [decisions and lessons](docs/decisions-and-lessons.md) explain the hardware reuse, storage design, and subscriptions this setup replaces.
+In my [service guide](docs/services.md), I describe the dependencies and clients for my 14 Compose stacks. I use the [media-automation stack](docs/services.md#media-automation) for movie/TV requests, downloads, and subtitles, with Jellyfin for playback. In my [setup notes](docs/operations.md#media-stack-setup), I record its connections, quality profiles, and remaining checks. I explain my hardware reuse, storage design, and subscription choices in [decisions and lessons](docs/decisions-and-lessons.md).
 
 ## Documentation
 

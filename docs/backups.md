@@ -10,7 +10,7 @@ I use two kinds of local recovery:
 I set up snapshots and PostgreSQL backups on November 4, 2026, then added retention during the November 4–5 work. Schedules use America/Los_Angeles; backup-directory timestamps ending in `Z` use UTC.
 
 > [!IMPORTANT]
-> Both are stored locally on `tank`. Neither provides a copy that survives loss of that pool.
+> I store both locally on `tank`, so neither gives me a copy that survives loss of that pool.
 
 ## Protection at a glance
 
@@ -100,7 +100,7 @@ My [backup script](../scripts/postgres-backup.sh) exports the databases for Next
 
 The jobs share `/mnt/tank/backups/.postgres-backup.lock` to prevent overlapping backup and retention runs. They invoke protected installed copies of the scripts. Editing the versioned source does not itself update those copies or change the TrueNAS cron configuration.
 
-In TrueNAS, `stdout: true` and `stderr: false` are **suppression flags**: stdout is hidden and stderr is not hidden. These settings do not prove that failure email is configured or delivered.
+In TrueNAS, `stdout: true` and `stderr: false` are **suppression flags**: stdout is hidden and stderr is not hidden. I haven't confirmed that failure email is configured or delivered by these settings.
 
 ### Archive layout and validation
 
@@ -113,7 +113,7 @@ Each completed set has this layout:
 └── SHA256SUMS
 ```
 
-`database.dump` is a custom-format `pg_dump -Fc` archive. `globals.sql` contains PostgreSQL global objects and can include sensitive role password hashes.
+I save `database.dump` as a custom-format `pg_dump -Fc` archive. `globals.sql` contains PostgreSQL global objects and can include sensitive role password hashes.
 
 Before marking a set complete, the script:
 
@@ -157,7 +157,7 @@ My [retention script](../scripts/postgres-retention.sh) targets completed sets o
 | --- | --- |
 | Age | Targets completed timestamped directories older than 30 days |
 | Minimum history | Preserves at least the three newest structurally complete sets per app |
-| File structure | Requires exactly the three expected nonempty regular files; rejects symlinks and extra entries |
+| File structure | I require exactly the three expected nonempty regular files; the script rejects symlinks and extra entries |
 | Integrity | Does not recompute hashes when choosing sets to retain or delete |
 
 Here, structurally complete means the expected files are present. It does not mean the database has passed a restore test.
