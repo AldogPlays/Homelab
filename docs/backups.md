@@ -71,6 +71,8 @@ A newly created snapshot can show `USED 0B` before changes cause it to retain bl
 
 ### Coverage gaps
 
+My Arr stack keeps persistent state in `/mnt/tank/appdata/{sonarr,radarr,prowlarr,bazarr,seerr,profilarr}`. These paths fall under my appdata snapshot policy, but I haven't checked their snapshots or tested an application-consistent backup and restore since setup. They are not included in the five-app PostgreSQL export job. FlareSolverr has no persistent state. I also kept the retired media apps' appdata; removing their containers did not remove that data or its snapshots.
+
 Open WebUI, LiteLLM, and SearXNG were removed from TrueNAS. Deletion of their appdata datasets and snapshots has not been confirmed; repository cleanup does not remove either. The [retirement notes](migrations.md#local-ai-retirement) list the locations to check. Prometheus storage remains outside the TrueNAS snapshot policy.
 
 The policy excludes `tank/data/games` and does not cover `tank/backups`. Crafty server content lives in appdata and is covered there. I considered a daily 04:30 snapshot of the backup dataset with seven-day retention, but I haven’t verified that it is enabled.

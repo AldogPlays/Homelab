@@ -2,7 +2,7 @@
 
 > [Homelab](../README.md)
 
-I keep 13 TrueNAS app stacks in this repository. This page covers what I use them for and the clients I connect with. Each app name links to its Compose file. Those files hold the image versions, ports, mounts, and service identities—the users and groups the containers run as. The [Caddyfile](../caddy/Caddyfile) holds the web names and proxy routes.
+I keep 14 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). This page covers what I use them for and the clients I connect with. Each app name links to its Compose file. Those files hold the image versions, ports, mounts, and service identities—the users and groups the containers run as. The [Caddyfile](../caddy/Caddyfile) holds the web names and proxy routes.
 
 Open WebUI, LiteLLM, and SearXNG have been removed from TrueNAS and this repository. The [retirement notes](migrations.md#local-ai-retirement) track the remaining DNS, proxy, and Prometheus cleanup.
 
@@ -28,7 +28,40 @@ My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, D
 | [Navidrome](../navidrome/compose.yaml) | Music library |
 | [Crafty 4](../crafty-4/compose.yaml) | Minecraft server management |
 
-Jellyfin and qBittorrent are separate working stacks. I don't run an *Arr media-automation stack such as Sonarr or Radarr.
+### Media automation
+
+I run seven services together as one TrueNAS [Arr app](../arr/compose.yaml). Jellyfin, Navidrome, Audiobookshelf, qBittorrent/Gluetun, and Caddy stay in their established stacks. I have connected the apps, imported media, and checked Jellyfin playback with subtitles. My [operations notes](operations.md#media-stack-setup) cover the setup and remaining checks; the web routes live in the existing [Caddyfile](../caddy/Caddyfile).
+
+| Media | Discover and acquire | Recognize existing files | Play |
+| --- | --- | --- | --- |
+| Movies | Seerr → Radarr | Radarr | Jellyfin on TV/laptop |
+| TV | Seerr → Sonarr | Sonarr | Jellyfin on TV/laptop |
+
+I use Seerr for movie/TV requests, Jellyfin for playback, and qBittorrent's Web UI for download management. I removed Homepage and Cleanuparr to keep the stack simpler. Navidrome and Audiobookshelf remain independent libraries; audio acquisition is outside this stack.
+
+| Stack service | Responsibility |
+| --- | --- |
+| Sonarr / Radarr | TV/movie monitoring, downloads, and hardlink imports |
+| Prowlarr | Indexers shared by the acquisition tools |
+| FlareSolverr | Internal browser helper for selected indexers reporting Cloudflare challenges |
+| Bazarr | Movie/TV subtitles |
+| Seerr | Movie/TV discovery and requests |
+| Profilarr | Sonarr/Radarr quality configuration |
+
+```mermaid
+flowchart TD
+    Seerr --> Video[Sonarr / Radarr]
+    Video --> Q[qBittorrent through existing Gluetun]
+    P[Prowlarr indexers] -.-> Video
+    P -. challenged indexers .-> F[FlareSolverr browser helper]
+    Q --> D[torrents/]
+    subgraph Dataset[One dataset: tank/data/media]
+        D -->|Sonarr / Radarr hardlink| V[movies/ and tv/]
+    end
+    V --> J[Jellyfin]
+```
+
+I also removed Lidarr and Shelfmark and cleaned up their Prowlarr connection. I checked that they, qui, Homepage, and Cleanuparr are absent from the running Arr app. I kept their appdata and existing torrents/categories, along with my music, audiobooks, and player databases. The [removal notes](operations.md#remove-audio-automation-from-the-existing-app) track the remaining DNS and proxy checks.
 
 ## Supporting services
 
@@ -49,7 +82,7 @@ Jellyfin and qBittorrent are separate working stacks. I don't run an *Arr media-
 | Actual Budget | [Actual-Android](https://github.com/AldogPlays/Actual-Android), the Android client I built for my own budget server |
 | Audiobookshelf | [Lissen](https://github.com/GrakovNe/lissen-android) on Android; purchased audiobooks prepared with OpenAudible |
 | Navidrome | [Navic](https://github.com/ssalggnikool/Navic) on Android |
-| Jellyfin | [AFinity](https://github.com/MakD/AFinity) on Android |
+| Jellyfin | TV and laptop playback; Seerr requests on TV, laptop, and phone |
 | LubeLogger | [LubeLogger-Android](https://github.com/AldogPlays/LubeLogger-Android), the client I built for my own server |
 
 I use these mobile clients on GrapheneOS/Android. I've verified Immich, Bitwarden, and DAVx5 through the private HTTPS names.
@@ -74,7 +107,9 @@ These host paths are beneath `/mnt/tank`:
 
 Audiobookshelf's internal path is intentional: changing it can invalidate stored library references. It does not depend on the retired host dataset. See [the migration](migrations.md#audiobookshelf-preserve-the-container-path).
 
-The media directories share one ZFS filesystem. Hardlinks let a download and a library entry refer to the same stored file without keeping a second copy; they cannot cross filesystem boundaries. That requires ordinary directories in the same filesystem, including movie, TV, or torrent paths used this way. qBittorrent currently mounts only the torrents directory; a shared container `/data` layout and hardlink imports are not configured or verified here.
+I keep the media directories on one ZFS filesystem so downloads and library entries can share file data through hardlinks. qBittorrent mounts only the torrents directory. Sonarr and Radarr mount the media dataset at `/data`, keeping import sources and destinations under the same mount. Read-only overlays protect my audio libraries from Sonarr/Radarr, and Bazarr mounts only movies and TV.
+
+I verified this with Elf: its torrent and library paths both had device `85`, inode `2593`, and two links. They share one copy of the video's data. Removing the download-side link leaves the library file intact, but does not reclaim that video's space while the library link remains. This existing download sits directly under `torrents/`; my category paths for new downloads are `torrents/movies` and `torrents/tv`. I still need to check a TV import the same way.
 
 </details>
 

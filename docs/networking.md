@@ -78,7 +78,9 @@ My devices need to trust Caddy's public root certificate. Its existing CA state 
 
 ### Service names and certificate trust
 
-The [Caddyfile](../caddy/Caddyfile) is the reference for service names and upstream destinations. Local DNS must resolve those names to Caddy. Each site uses `tls internal`: Caddy's own certificate authority (CA) issues the HTTPS certificates, so clients must trust Caddy's public root certificate. Preserve the existing CA state during maintenance; only the public root certificate belongs on clients.
+I keep service names and upstream destinations in the [Caddyfile](../caddy/Caddyfile). I added the six Arr web names to Hermes and Caddy during setup. I later removed the Lidarr, Shelfmark, Homepage, and Cleanuparr routes from the file, preserving Navidrome and Audiobookshelf. On November 8, I checked that the host and container Caddyfiles had matching hashes and that Caddy validation passed. I still need to confirm the reload and removal of those four retired DNS records; the [removal notes](operations.md#remove-homepage-and-cleanuparr) track that work.
+
+My active service names resolve to Caddy at `10.10.10.10`. Each site uses `tls internal`: Caddy's own certificate authority (CA) issues the HTTPS certificates, so my devices need to trust its public root certificate. I preserve the existing CA state during maintenance; only the public root certificate belongs on clients.
 
 ### Backend connections
 

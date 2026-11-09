@@ -1,0 +1,235 @@
+# One TrueNAS app; setup: ../docs/operations.md#media-stack-setup.
+# Version and manifest pins verified 2026-11-07; application onboarding is required.
+# Importers share /data for hardlinks. Unrelated libraries are overlaid read-only.
+services:
+  sonarr:
+    image: "ghcr.io/linuxserver/sonarr:4.0.20.3014-ls4@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571"
+    restart: "unless-stopped"
+    environment:
+      PUID: "568"
+      PGID: "568"
+      UMASK: "002"
+      TZ: "America/Los_Angeles"
+    ports:
+      - "10.10.10.10:8989:8989"
+    volumes:
+      -
+        type: "bind"
+        source: "/mnt/tank/appdata/sonarr"
+        target: "/config"
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media"
+        target: "/data"
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media/music"
+        target: "/data/music"
+        read_only: true
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media/audiobooks"
+        target: "/data/audiobooks"
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  radarr:
+    image: "ghcr.io/linuxserver/radarr:6.4.4.10685-ls325@sha256:ade5937813c6ae415b29db729386e53fea3ecf067a019849bafbe2d2a6ec02ba"
+    restart: "unless-stopped"
+    environment:
+      PUID: "568"
+      PGID: "568"
+      UMASK: "002"
+      TZ: "America/Los_Angeles"
+    ports:
+      - "10.10.10.10:7878:7878"
+    volumes:
+      -
+        type: "bind"
+        source: "/mnt/tank/appdata/radarr"
+        target: "/config"
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media"
+        target: "/data"
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media/music"
+        target: "/data/music"
+        read_only: true
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media/audiobooks"
+        target: "/data/audiobooks"
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  prowlarr:
+    image: "ghcr.io/linuxserver/prowlarr:2.7.0.5723-ls167@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf"
+    restart: "unless-stopped"
+    environment:
+      PUID: "568"
+      PGID: "568"
+      UMASK: "077"
+      TZ: "America/Los_Angeles"
+    ports:
+      - "10.10.10.10:9696:9696"
+    volumes:
+      -
+        type: "bind"
+        source: "/mnt/tank/appdata/prowlarr"
+        target: "/config"
+        bind:
+          create_host_path: false
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  # Official version and manifest verified 2026-11-08.
+  # Internal Prowlarr helper; the image supplies its own non-root user.
+  flaresolverr:
+    image: "ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767"
+    restart: "unless-stopped"
+    environment:
+      TZ: "America/Los_Angeles"
+      LOG_LEVEL: "info"
+      LOG_FILE: "none"
+      LOG_HTML: "false"
+      CAPTCHA_SOLVER: "none"
+    expose:
+      - "8191"
+    # Disposable scratch only; no persistent settings or media mounts.
+    tmpfs:
+      - "/tmp:size=256M,mode=1777"
+      - "/config:size=16M,mode=1777"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://localhost:8191/health"]
+      start_period: "90s"
+      interval: "30s"
+      timeout: "5s"
+      retries: 3
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  bazarr:
+    image: "ghcr.io/linuxserver/bazarr:v1.6.2-ls371@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54"
+    restart: "unless-stopped"
+    environment:
+      PUID: "568"
+      PGID: "568"
+      UMASK: "002"
+      TZ: "America/Los_Angeles"
+    ports:
+      - "10.10.10.10:6767:6767"
+    volumes:
+      -
+        type: "bind"
+        source: "/mnt/tank/appdata/bazarr"
+        target: "/config"
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media/movies"
+        target: "/data/movies"
+        bind:
+          create_host_path: false
+      -
+        type: "bind"
+        source: "/mnt/tank/data/media/tv"
+        target: "/data/tv"
+        bind:
+          create_host_path: false
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+  seerr:
+    image: "ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be"
+    restart: "unless-stopped"
+    environment:
+      TZ: "America/Los_Angeles"
+      LOG_LEVEL: "info"
+      PORT: "5055"
+    ports:
+      - "10.10.10.10:5055:5055"
+    volumes:
+      -
+        type: "bind"
+        source: "/mnt/tank/appdata/seerr"
+        target: "/app/config"
+        bind:
+          create_host_path: false
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    init: true
+    user: "568:568"
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - "ALL"
+    healthcheck:
+      test:
+        - "CMD"
+        - "wget"
+        - "--no-verbose"
+        - "--tries=1"
+        - "--spider"
+        - "http://localhost:5055/api/v1/settings/public"
+      start_period: "30s"
+      timeout: "5s"
+      interval: "30s"
+      retries: 3
+  profilarr:
+    image: "ghcr.io/dictionarry-hub/profilarr:2.3.1@sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d"
+    restart: "unless-stopped"
+    environment:
+      PUID: "568"
+      PGID: "568"
+      UMASK: "077"
+      TZ: "America/Los_Angeles"
+      AUTH: "on"
+      ORIGIN: "https://profilarr.home.arpa"
+    ports:
+      - "10.10.10.10:6868:6868"
+    volumes:
+      -
+        type: "bind"
+        source: "/mnt/tank/appdata/profilarr"
+        target: "/config"
+        bind:
+          create_host_path: false
+    logging:
+      driver: "local"
+      options:
+        max-size: "10m"
+        max-file: "3"

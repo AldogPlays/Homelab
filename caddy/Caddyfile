@@ -100,3 +100,40 @@ nextcloud.home.arpa {
 
     reverse_proxy 10.10.10.10:30027
 }
+
+# Arr stack: source prepared; DNS and reload are part of the rollout.
+sonarr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:8989
+}
+
+radarr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:7878
+}
+
+prowlarr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:9696
+}
+
+bazarr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:6767
+}
+
+seerr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:5055
+}
+
+profilarr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:6868
+}
