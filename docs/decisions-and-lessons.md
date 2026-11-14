@@ -33,11 +33,11 @@ The annual figures are 12 monthly payments. These are avoided subscription costs
 
 ### Reuse hardware, separate workloads
 
-I keep apps and storage on TrueNAS. Prometheus is being repurposed for gaming.
+I keep apps and storage on TrueNAS and use Prometheus for remote gaming through Apollo and Steam Big Picture.
 
 I converted the gaming PC I already owned into a TrueNAS host: more RAM, mirrored data drives, a 2.5 GbE NIC, and no discrete GPU. The original SSD became the boot drive. This made useful storage infrastructure without replacing the whole machine.
 
-I tried using Prometheus for local AI, but the latency and unreliable tool behavior did not meet my needs for everyday work and assignments. I chose to retire that setup and plan game streaming from the same PC, keeping my single-cable desk. Running a model successfully was not enough to make it a useful replacement for my daily assistant. The [retirement notes](migrations.md#local-ai-retirement) track what has and has not been removed.
+I tried using Prometheus for local AI, but the latency and unreliable tool behavior did not meet my needs for everyday work and assignments. I retired that setup and now use Apollo and Steam Big Picture for remote gaming from the same PC. Running a model successfully was not enough to make it a useful replacement for my daily assistant. The [retirement notes](migrations.md#local-ai-retirement) track what has and has not been removed.
 
 ### Keep configuration editable and deployment visible
 

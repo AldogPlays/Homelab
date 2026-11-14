@@ -1,0 +1,65 @@
+services:
+  pufferpanel:
+    image: pufferpanel/pufferpanel:3.0.9
+    restart: unless-stopped
+
+    # Upstream runs as root and manages sibling game containers.
+    # Docker socket access grants control of the TrueNAS Docker host.
+    environment:
+      PUFFER_CONFIG: /etc/pufferpanel/config.json
+      PUFFER_PANEL_REGISTRATIONENABLED: "false"
+      PUFFER_PANEL_SETTINGS_MASTERURL: https://pufferpanel.home.arpa
+      PUFFER_PANEL_WEB_COOKIES_SECURE: "true"
+      PUFFER_PANEL_DATABASE_DIALECT: sqlite3
+      PUFFER_PANEL_DATABASE_URL: file:/var/lib/pufferpanel/database.db?cache=shared
+      PUFFER_DAEMON_DATA_ROOT: /var/lib/pufferpanel
+      PUFFER_LOGS: /var/log/pufferpanel
+      # Host root used for sibling containers' servers/ and binaries/ binds.
+      PUFFER_DOCKER_ROOT: /mnt/tank/appdata/pufferpanel/state
+      PUFFER_DOCKER_DISALLOWHOST: "true"
+
+    ports:
+      - "10.10.10.10:30080:8080/tcp"
+      - "10.10.10.10:5657:5657/tcp"
+      # Publish game ports in each server's Docker environment, not here.
+
+    volumes:
+      - type: bind
+        source: /mnt/tank/appdata/pufferpanel/config
+        target: /etc/pufferpanel
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/data/games/pufferpanel/39ba1262/Saved
+        target: /var/lib/pufferpanel/servers/39ba1262/ShooterGame/Saved
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/appdata/pufferpanel/state
+        target: /var/lib/pufferpanel
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/appdata/pufferpanel/logs
+        target: /var/log/pufferpanel
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/backups/pufferpanel
+        target: /var/lib/pufferpanel/backups
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        bind:
+          create_host_path: false
+      # Saved worlds use ordinary folders in the shared tank/data/games dataset.
+      # Mount sources: /mnt/tank/data/games/pufferpanel/<server-id>/<save-folder>.
+      # The matching game-container bind must also be set in PufferPanel.
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

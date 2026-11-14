@@ -23,7 +23,7 @@ flowchart TD
 
 I use this diagram to show how the networks fit together, rather than to document the physical wiring. I haven't recorded switch-port assignments or detailed firewall rules between networks. I also still need to document the addresses, network placement, and firewall rules I need for printer and TV-to-Jellyfin access.
 
-Prometheus currently prefers Ethernet over Wi-Fi. These are the last recorded Ubuntu settings; its planned gaming OS has not been installed.
+I now use Prometheus for remote gaming through Apollo and Steam Big Picture. I've kept its Ethernet reservation below, along with the earlier Ubuntu route metrics. I haven't rechecked those metrics on the gaming setup.
 
 <details>
 <summary>Addresses, ports, and routing</summary>
@@ -36,8 +36,8 @@ Prometheus currently prefers Ethernet over Wi-Fi. These are the last recorded Ub
 | IoT network | `10.10.20.0/24` |
 | Guest network | `10.10.30.0/24` |
 | TrueNAS | `10.10.10.10` |
-| Prometheus | Ethernet DHCP reservation `10.10.10.20`; preferred route metric 100 |
-| Prometheus fallback | Wi-Fi, dynamic address, route metric 600 |
+| Prometheus | Ethernet DHCP reservation `10.10.10.20`; current gaming-host routing unverified |
+| Prometheus fallback | Earlier Ubuntu setup: Wi-Fi, dynamic address, route metric 600 |
 | Switch | TP-Link unmanaged eight-port 2.5 GbE switch |
 
 ### Ethernet preference and Wi-Fi fallback
@@ -68,6 +68,10 @@ When I open a `home.arpa` address, Hermes resolves the name to Caddy. Caddy acce
 Away from home, I connect through WireGuard on Hermes. Immich, Bitwarden, and DAVx5 work on my phone through the same private URLs.
 
 WireGuard is separate from the outbound Gluetun/PIA VPN used by qBittorrent. See [download VPN behavior](services.md#qbittorrent-and-vpn-behavior) for that path.
+
+I connect to Prometheus directly for game streaming. I still need to record the Apollo client pairing, host firewall settings, and results over WireGuard.
+
+I now have the PufferPanel web panel working through `https://pufferpanel.home.arpa`. Its Caddy route points to TrueNAS on TCP `30080`, and the app publishes SFTP on TCP `5657`. I haven't tested SFTP or remote access over WireGuard yet. I'll use separate game ports because Crafty already publishes TCP `25500–25600`.
 
 ## DNS, certificates, and proxy routes
 

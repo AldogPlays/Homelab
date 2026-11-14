@@ -77,6 +77,8 @@ Open WebUI, LiteLLM, and SearXNG were removed from TrueNAS. Deletion of their ap
 
 The policy excludes `tank/data/games` and does not cover `tank/backups`. Crafty server content lives in appdata and is covered there. I considered a daily 04:30 snapshot of the backup dataset with seven-day retention, but I haven’t verified that it is enabled.
 
+I've deployed [PufferPanel](../pufferpanel/compose.yaml), but I haven't verified its backups or a restore. I've created the `/mnt/tank/data/games/pufferpanel` folder for saved worlds; I still need to verify the per-server folders and mounts. I need a snapshot task for the whole `tank/data/games` dataset because my current user-data policy excludes it. Those folders will share the dataset's snapshot schedule and retention. I also need to check coverage for its appdata and set up archive retention in the `/mnt/tank/backups/pufferpanel` folder. Its SQLite database won't be covered by my PostgreSQL scripts. For a clean recovery set, I'll stop the games and panel before taking snapshots of their state and saved worlds together.
+
 ## PostgreSQL logical backups
 
 My [backup script](../scripts/postgres-backup.sh) exports the databases for Nextcloud, Immich, Vaultwarden, Joplin, and LubeLogger. The [recovery notes](postgres-recovery.md) list the containers, version requirements, integrity checks, and manual restore procedure. These exports can contain sensitive role password hashes.

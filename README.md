@@ -1,6 +1,6 @@
 # Homelab
 
-I run my personal cloud on a repurposed gaming PC with [TrueNAS](https://www.truenas.com/truenas-community-edition/). It holds my photos, files, notes, passwords, and media. My next project is turning a second PC, Prometheus, into a game-streaming host.
+I run my personal cloud on a repurposed gaming PC with [TrueNAS](https://www.truenas.com/truenas-community-edition/). It holds my photos, files, notes, passwords, and media. A second PC, Prometheus, is my remote gaming server using Apollo and Steam Big Picture.
 
 I started this to replace recurring subscriptions and have more control over my data. These are my notes on what I run, how it works, and what I learned setting it up. The app configurations are here too; my data and credentials stay outside Git.
 
@@ -10,7 +10,7 @@ I started this to replace recurring subscriptions and have more control over my 
 flowchart LR
     Devices["Personal devices"] --- Router["Hermes<br/>Router"]
     Router --- NAS["TrueNAS<br/>Apps and storage"]
-    Router --- Gaming["Prometheus<br/>Game streaming planned"]
+    Router --- Gaming["Prometheus<br/>Apollo + Steam Big Picture"]
 
     classDef host fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
     classDef router fill:#dcfce7,stroke:#16a34a,color:#14532d
@@ -18,7 +18,7 @@ flowchart LR
     class Router router
 ```
 
-Hermes connects the lab and TrueNAS hosts applications and data. The [Prometheus gaming setup](docs/infrastructure.md#prometheus) is planned, not deployed. The [networking guide](docs/networking.md) explains network separation and local/remote access.
+I use Hermes to connect the lab, TrueNAS for apps and storage, and [Prometheus](docs/infrastructure.md#prometheus) for remote gaming with Apollo and Steam Big Picture. The [networking guide](docs/networking.md) explains network separation and local/remote access.
 
 ## What I run
 
@@ -30,7 +30,7 @@ Hermes connects the lab and TrueNAS hosts applications and data. The [Prometheus
 | Personal projects | Crafty 4 for Minecraft; LubeLogger for truck maintenance, modifications, and fuel |
 | Supporting services | Caddy, code-server, and qBittorrent with Gluetun/PIA |
 
-In my [service guide](docs/services.md), I describe the dependencies and clients for my 14 Compose stacks. I use the [media-automation stack](docs/services.md#media-automation) for movie/TV requests, downloads, and subtitles, with Jellyfin for playback. In my [setup notes](docs/operations.md#media-stack-setup), I record its connections, quality profiles, and remaining checks. I explain my hardware reuse, storage design, and subscription choices in [decisions and lessons](docs/decisions-and-lessons.md).
+In my [service guide](docs/services.md), I describe the dependencies and clients for my 15 Compose stacks. I've deployed PufferPanel 3 and have the web panel working; game-server setup is next. I use the [media-automation stack](docs/services.md#media-automation) for movie/TV requests, downloads, and subtitles, with Jellyfin for playback. In my [setup notes](docs/operations.md#media-stack-setup), I record its connections, quality profiles, and remaining checks. I explain my hardware reuse, storage design, and subscription choices in [decisions and lessons](docs/decisions-and-lessons.md).
 
 ## Documentation
 

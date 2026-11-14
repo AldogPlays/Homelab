@@ -2,7 +2,7 @@
 
 > [Homelab](../README.md)
 
-I keep 14 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
+I keep 15 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). I've deployed my [PufferPanel 3 stack](../pufferpanel/compose.yaml) and have the web panel working. I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
 
 I removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and this repository. I track the remaining DNS, proxy, and Prometheus cleanup in my [retirement notes](migrations.md#local-ai-retirement).
 
@@ -27,6 +27,11 @@ My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, D
 | [Audiobookshelf](../audiobookshelf/compose.yaml) | Purchased audiobook library |
 | [Navidrome](../navidrome/compose.yaml) | Music library |
 | [Crafty 4](../crafty-4/compose.yaml) | Minecraft server management |
+| [PufferPanel 3](../pufferpanel/compose.yaml) | Game server management; panel running, game-server setup still to do |
+
+I validated the PufferPanel Compose file on TrueNAS, checked that its ports were free, and created my administrator account. The web panel is working. I still need to test a game server, its saved-world mounts, SFTP, and persistence after a restart.
+
+I use [Prometheus](infrastructure.md#prometheus) for remote gaming through Apollo and Steam Big Picture. I keep that on its own PC, with dedicated game servers on TrueNAS.
 
 ### Media automation
 

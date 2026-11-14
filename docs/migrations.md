@@ -14,7 +14,8 @@ These notes cover completed moves and the explicitly marked retirement work stil
 | November 3 | Deleted the legacy `tank/Apps` dataset after dependency checks |
 | Early November | Replaced the eero with Hermes and moved Prometheus from Windows to Ubuntu |
 | November 4–5 | Added snapshot policies and daily PostgreSQL backup/retention jobs |
-| November 6–7 | Removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and the repository; DNS/proxy cleanup and the Prometheus gaming conversion remain pending |
+| November 6–7 | Removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and the repository; DNS/proxy cleanup remained to be confirmed |
+| November 13 | I now use Prometheus for remote gaming with Apollo and Steam Big Picture |
 
 ## Deployment and storage refactor
 
@@ -121,7 +122,7 @@ Simultaneous multithreading (SMT) lets a CPU core expose more than one hardware 
 
 Ethernet initially had link without IPv4 DHCP configured in Netplan. Enabling DHCP and moving the reserved address to Ethernet restored access. Route metrics were then adjusted to prefer Ethernet while retaining Wi-Fi fallback.
 
-The AI serving configuration and benchmark pages were removed during the retirement below. The host has not been reinstalled as part of the repository cleanup.
+I removed the AI serving configuration and benchmark pages during the retirement below. I now use Prometheus for remote gaming with Apollo and Steam Big Picture, but I haven't recorded the current OS or partition layout.
 
 </details>
 
@@ -129,22 +130,22 @@ The AI serving configuration and benchmark pages were removed during the retirem
 
 I wanted local AI to replace my everyday assistant for assignments and other work. Long waits for answers and unreliable tool execution made the setup unsuitable for that job. I decided to retire it and use Prometheus for [game streaming](infrastructure.md#prometheus), keeping my existing desk setup.
 
-I removed Open WebUI, LiteLLM, and SearXNG through TrueNAS app management, then removed their repository directories and Caddy site blocks. The dedicated AI setup and benchmark pages are also removed. The remaining service inventory contains 13 Compose stacks.
+I removed Open WebUI, LiteLLM, and SearXNG through TrueNAS app management, then removed their repository directories and Caddy site blocks. The dedicated AI setup and benchmark pages are also removed. At that point, the remaining service inventory contained 13 Compose stacks.
 
 <details>
 <summary>Runtime cleanup still pending</summary>
 
-The three apps are removed from TrueNAS. I still need to confirm that Caddy has loaded the edited configuration and the old DNS entries are gone from Hermes. This cleanup has not changed Prometheus or its stored data. I have not confirmed deletion of the TrueNAS appdata datasets or snapshots.
+I removed the three apps from TrueNAS. I still need to confirm that Caddy has loaded the edited configuration and the old DNS entries are gone from Hermes. I now use Prometheus for gaming, but I haven't recorded what happened to its old AI data or confirmed deletion of the TrueNAS appdata datasets and snapshots.
 
 | Location | Remaining work |
 | --- | --- |
 | Caddy | Validate and load the edited Caddyfile; preserve the existing CA and other routes |
 | Hermes | Remove the retired `open-webui.home.arpa`, `litellm.home.arpa`, and `searxng.home.arpa` host entries if explicitly configured; preserve other aliases and the TrueNAS/Prometheus reservations |
 | TrueNAS storage | Confirm whether `/mnt/tank/appdata/open-webui`, `/mnt/tank/appdata/litellm`, and `/mnt/tank/appdata/searxng` and their snapshots were deleted; app removal alone does not establish this |
-| Prometheus startup | Disable the host's `strata-compose.service` and remove the Strata and `cpu-llm` Compose deployments before repurposing the host |
-| Prometheus storage | Decide what to retain from `/srv/ai/strata` and `/srv/ai/cpu-llm` before deleting data or reinstalling the OS |
+| Prometheus startup | I still need to record whether I removed the old `strata-compose.service`, Strata, and `cpu-llm` deployments or replaced the OS |
+| Prometheus storage | I still need to record what I kept or removed from `/srv/ai/strata` and `/srv/ai/cpu-llm` |
 
-The removed TrueNAS apps used includes pointing to repository Compose files that no longer exist. Stored chats, uploaded files, databases, keys, and model files belong outside Git; their retention or deletion must be checked on the hosts. Disk formatting for Windows is separate from this repository change.
+The removed TrueNAS apps used includes pointing to repository Compose files that no longer exist. I keep stored chats, uploaded files, databases, keys, and model files outside Git, so I need to check their retention or deletion on the hosts.
 
 </details>
 
