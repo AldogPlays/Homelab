@@ -27,10 +27,14 @@ I use Hermes to connect the lab, TrueNAS for apps and storage, and [Prometheus](
 | Personal cloud | Nextcloud for files, calendar, contacts, and bookmarks; Immich for photos and videos; Vaultwarden for passwords |
 | Notes and budgeting | Joplin Server for notes synchronization; Actual Budget with SimpleFIN imports |
 | Media | Jellyfin for movies and TV; Audiobookshelf for purchased audiobooks; Navidrome for music |
-| Personal projects | Crafty 4 for Minecraft; LubeLogger for truck maintenance, modifications, and fuel |
-| Supporting services | Caddy, code-server, and qBittorrent with Gluetun/PIA |
+| Media automation | Sonarr for TV; Radarr for movies; Seerr for requests; Prowlarr for indexers; FlareSolverr for indexer challenges; Bazarr for subtitles; Profilarr for quality profiles |
+| Downloads | qBittorrent with Gluetun/PIA |
+| Gaming | Crafty 4 for Minecraft; PufferPanel 3 for game server management; Apollo and Steam Big Picture on Prometheus for remote gaming |
+| Personal projects | LubeLogger for truck maintenance, modifications, and fuel |
+| Networking | OpenWrt on Hermes for routing and local DNS; WireGuard for remote access |
+| Supporting services | Caddy for private HTTPS; code-server for editing and Git; PostgreSQL and Valkey for app databases and caches |
 
-In my [service guide](docs/services.md), I describe the dependencies and clients for my 15 Compose stacks. I've deployed PufferPanel 3 and have the web panel working; game-server setup is next. I use the [media-automation stack](docs/services.md#media-automation) for movie/TV requests, downloads, and subtitles, with Jellyfin for playback. In my [setup notes](docs/operations.md#media-stack-setup), I record its connections, quality profiles, and remaining checks. I explain my hardware reuse, storage design, and subscription choices in [decisions and lessons](docs/decisions-and-lessons.md).
+I cover the apps, dependencies, and clients in my [service guide](docs/services.md), and the hardware, storage, and network in [infrastructure](docs/infrastructure.md) and [networking](docs/networking.md). My [operations notes](docs/operations.md) cover setup and maintenance. I keep the reasoning behind the setup and what I've learned in [decisions and lessons](docs/decisions-and-lessons.md).
 
 ## Documentation
 
