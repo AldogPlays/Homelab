@@ -28,7 +28,7 @@ I use Hermes to connect the lab, TrueNAS for apps and storage, and [Prometheus](
 | Notes and budgeting | Joplin Server for notes synchronization; Actual Budget with SimpleFIN imports |
 | Media | Jellyfin for movies and TV; Audiobookshelf for purchased audiobooks; Navidrome for music |
 | Media automation | Sonarr for TV; Radarr for movies; Seerr for requests; Prowlarr for indexers; FlareSolverr for indexer challenges; Bazarr for subtitles; Profilarr for quality profiles |
-| Downloads | qBittorrent with Gluetun/PIA |
+| Downloads | qBittorrent with Gluetun/PIA; Downtify for music downloads into Navidrome's library |
 | Gaming | Crafty 4 for Minecraft; PufferPanel 3 for game server management; Apollo and Steam Big Picture on Prometheus for remote gaming |
 | Personal projects | LubeLogger for truck maintenance, modifications, and fuel |
 | Networking | OpenWrt on Hermes for routing and local DNS; WireGuard for remote access |

@@ -2,7 +2,7 @@
 
 > [Homelab](../README.md)
 
-I keep 15 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). I've deployed my [PufferPanel 3 stack](../pufferpanel/compose.yaml) and have the web panel working. I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
+I keep 16 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). I've deployed my [PufferPanel 3 stack](../pufferpanel/compose.yaml) and have the web panel working. I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
 
 I removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and this repository. I track the remaining DNS, proxy, and Prometheus cleanup in my [retirement notes](migrations.md#local-ai-retirement).
 
@@ -26,6 +26,7 @@ My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, D
 | [Jellyfin](../jellyfin/compose.yaml) | Movies and TV |
 | [Audiobookshelf](../audiobookshelf/compose.yaml) | Purchased audiobook library |
 | [Navidrome](../navidrome/compose.yaml) | Music library |
+| [Downtify](../downtify/compose.yaml) | Music downloads for Navidrome/Navic |
 | [Crafty 4](../crafty-4/compose.yaml) | Minecraft server management |
 | [PufferPanel 3](../pufferpanel/compose.yaml) | Game server management; panel running, game-server setup still to do |
 
@@ -42,7 +43,9 @@ I run seven services together as one TrueNAS [Arr app](../arr/compose.yaml). Jel
 | Movies | Seerr → Radarr | Radarr | Jellyfin on TV/laptop |
 | TV | Seerr → Sonarr | Sonarr | Jellyfin on TV/laptop |
 
-I use Seerr for movie/TV requests, Jellyfin for playback, and qBittorrent's Web UI for download management. I removed Homepage and Cleanuparr to keep the stack simpler. Navidrome and Audiobookshelf remain independent libraries; audio acquisition is outside this stack.
+I use Seerr for movie/TV requests, Jellyfin for playback, and qBittorrent's Web UI for download management. I removed Homepage and Cleanuparr to keep the stack simpler. Navidrome and Audiobookshelf remain independent libraries; Downtify handles music acquisition in its own stack.
+
+I deployed Downtify on November 23, 2026 through TrueNAS with an `include` pointing to `/mnt/tank/stacks/downtify/compose.yaml`. It uses `568:568`, with private HTTPS at `https://downtify.home.arpa` through Caddy to `10.10.10.10:30081`. Downloads use normal outbound internet access, outside Gluetun/PIA. Dataset ownership, directory permissions, port availability, and quiet Compose validation passed before installation. A download through to Navic playback, playlist import, restart persistence, and backup/restore still need verification.
 
 | Stack service | Responsibility |
 | --- | --- |
@@ -107,6 +110,7 @@ These host paths are beneath `/mnt/tank`:
 | --- | --- |
 | `data/media/audiobooks` | Audiobookshelf's preserved library destination `/mnt/tank/Apps/audiobookshelf/audiobooks` |
 | `data/media/music` | Navidrome `/music`, read-only |
+| `data/media/music/Downtify` | Downtify `/downloads`, writable; ordinary folder in the existing media dataset |
 | `data/media` | Jellyfin `/media`, read-only |
 | `data/media/torrents` | qBittorrent `/data/torrents` |
 
@@ -159,6 +163,7 @@ I keep app state and secrets outside Git. The [media mounts](#media-storage) and
 | [Jellyfin](../jellyfin/compose.yaml) | Application state and read-only shared media |
 | [Audiobookshelf](../audiobookshelf/compose.yaml) | Configuration/metadata and shared audiobooks |
 | [Navidrome](../navidrome/compose.yaml) | Application state and read-only shared music |
+| [Downtify](../downtify/compose.yaml) | SQLite/settings in the `appdata/downtify` dataset, mounted at `/data`; downloads in shared music |
 | [Crafty 4](../crafty-4/compose.yaml) | Configuration, servers, imports, logs, and backups in appdata |
 | [Caddy](../caddy/compose.yaml) | Persistent CA/runtime state and the repository Caddyfile |
 | [code-server](../code-server/compose.yaml) | Persistent editor state; repository mounted at `/workspace` |

@@ -1,0 +1,39 @@
+# Standalone music acquisition; Navidrome reads music/Downtify through /music.
+# Create the appdata dataset and music folder before installing this app.
+# Release and registry manifest verified 2026-11-23; runtime validation pending.
+services:
+  downtify:
+    image: ghcr.io/henriquesebastiao/downtify:3.13.0@sha256:cdef805c05e13c9eb1d5bb8d474db503d646b92a4ec45f34a2381a5e4c93b731
+    restart: unless-stopped
+    user: "568:568"
+
+    environment:
+      TZ: America/Los_Angeles
+      HOME: /data
+      XDG_CACHE_HOME: /data/cache
+      DOWNTIFY_PORT: "8000"
+      DATABASE_DIR: /data
+      DOWNLOAD_DIR: /downloads
+      DOWNTIFY_DISABLE_AUTH: "false"
+      DOWNTIFY_DISCOVERY: "false"
+
+    ports:
+      - "10.10.10.10:30081:8000"
+
+    volumes:
+      - type: bind
+        source: /mnt/tank/appdata/downtify
+        target: /data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/data/media/music/Downtify
+        target: /downloads
+        bind:
+          create_host_path: false
+
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"

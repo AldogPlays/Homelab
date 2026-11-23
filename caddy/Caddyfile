@@ -34,6 +34,12 @@ navidrome.home.arpa {
     reverse_proxy http://10.10.10.10:30043
 }
 
+downtify.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:30081
+}
+
 jellyfin.home.arpa {
     tls internal
 
