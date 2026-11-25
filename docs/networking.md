@@ -71,8 +71,6 @@ WireGuard is separate from the outbound Gluetun/PIA VPN used by qBittorrent. See
 
 I connect to Prometheus directly for game streaming. I still need to record the Apollo client pairing, host firewall settings, and results over WireGuard.
 
-I now have the PufferPanel web panel working through `https://pufferpanel.home.arpa`. Its Caddy route points to TrueNAS on TCP `30080`, and the app publishes SFTP on TCP `5657`. I haven't tested SFTP or remote access over WireGuard yet. I'll use separate game ports because Crafty already publishes TCP `25500–25600`.
-
 ## DNS, certificates, and proxy routes
 
 My devices need to trust Caddy's public root certificate. Its existing CA state needs to stay intact during maintenance; only the public root certificate belongs on clients. Caddy adds no authentication of its own, so each app still controls access.

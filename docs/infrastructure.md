@@ -60,14 +60,12 @@ tank/                         ZFS pool/root dataset
 │   ├── files/                ZFS dataset; Nextcloud user files
 │   ├── photos/               ZFS dataset; Immich photo/video data
 │   ├── games/                ZFS dataset; shared filesystem for game saves
-│   │   └── pufferpanel/      ordinary directory; reserved for per-server save folders
 │   └── media/                ZFS dataset
 │       ├── audiobooks/       ordinary directory
 │       ├── music/            ordinary directory
 │       └── torrents/         ordinary directory
 └── backups/                  ZFS dataset
     ├── databases/            ZFS dataset; per-app backup directories within it
-    ├── pufferpanel/          ordinary directory; reserved for game backup archives
     └── bin/                  ordinary directory; protected operational scripts
 ```
 
@@ -86,7 +84,7 @@ Runtime state, databases, secrets, and user data stay outside Git. Compose refer
 
 ### Application-specific paths
 
-I keep Crafty's server files in `appdata/crafty-4/servers`. PufferPanel now runs with its panel state and private server definitions in the `appdata/pufferpanel` dataset. I used the TrueNAS Apps permissions preset for that dataset and created root-owned `config`, `state`, and `logs` folders with mode `0700`. I've also created ordinary `data/games/pufferpanel` and `backups/pufferpanel` folders. Games follows the same layout as media: one `tank/data/games` dataset with folders beneath it. I've added a panel mount from `data/games/pufferpanel/39ba1262/Saved` to server `39ba1262`'s `ShooterGame/Saved` directory. I still need to verify the saved files and matching mount in the game container. The former `tank/Apps` layout is retired; see [migration history](migrations.md) for the cutover and [media storage](services.md#media-storage) for Audiobookshelf's preserved container path.
+I keep Crafty's server files in `appdata/crafty-4/servers`. The former `tank/Apps` layout is retired; see [migration history](migrations.md) for the cutover and [media storage](services.md#media-storage) for Audiobookshelf's preserved container path.
 
 The media directories share one ZFS filesystem, so hardlinks can stay within that filesystem. qBittorrent currently mounts only `media/torrents` at `/data/torrents`. The [media storage notes](services.md#media-storage) list the actual mounts.
 

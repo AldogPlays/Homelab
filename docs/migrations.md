@@ -154,3 +154,9 @@ The removed TrueNAS apps used includes pointing to repository Compose files that
 On November 4, I enabled ten periodic snapshot tasks and saw the first hourly snapshots. I then added PostgreSQL-native logical backups for Nextcloud, Immich, Vaultwarden, Joplin, and LubeLogger. A manual run produced all five sets successfully, and I configured the backup and retention cron jobs afterward.
 
 I put off the temporary restore-test app and offsite work. These protect data locally on `tank`. I haven't configured email alerts, made an offsite copy, or completed a full restore test. My [backup notes](backups.md) have the coverage, schedules, and verification steps.
+
+## PufferPanel retirement
+
+I removed the PufferPanel Compose stack and Caddy route from this repository on November 25, 2026. This repository change does not stop the TrueNAS app or its game containers, reload Caddy, or remove any DNS entries. Runtime removal remains unverified; the old app include points to a Compose file that is no longer in this repository.
+
+I have not deleted `/mnt/tank/appdata/pufferpanel`, `/mnt/tank/data/games/pufferpanel`, `/mnt/tank/backups/pufferpanel`, or their snapshots. The saved-world mount used `data/games/pufferpanel/39ba1262/Saved`. I still need to confirm runtime retirement and decide what data to retain. The retired panel used `pufferpanel.home.arpa`, web port TCP `30080`, and SFTP port TCP `5657`.

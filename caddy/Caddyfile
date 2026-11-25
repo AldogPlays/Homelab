@@ -70,12 +70,6 @@ crafty-4.home.arpa {
     }
 }
 
-pufferpanel.home.arpa {
-    tls internal
-
-    reverse_proxy http://10.10.10.10:30080
-}
-
 vaultwarden.home.arpa {
     tls internal
 
