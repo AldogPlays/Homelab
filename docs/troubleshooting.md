@@ -113,3 +113,44 @@ Check the current Compose source and running identity rather than applying one o
 POSIX ownership and mode output alone did not explain all effective access because datasets could have ACLs. Check access as the application's actual identity, including relevant supplementary groups. A successful test on a directory establishes only that directory's access, not every nested file's permissions.
 
 A qBittorrent migration issue combined an incorrect save path with insufficient directory access. Both needed correction. Check the host-to-container mapping, application save path, and service-user access together.
+
+## Dataset creation reports an existing path
+
+During Cleanuparr setup, TrueNAS rejected creation of `tank/appdata/cleanuparr` because `/mnt/tank/appdata/cleanuparr` already existed, although no Cleanuparr child appeared in the Datasets list. An ordinary directory can occupy the proposed mountpoint without being a separate ZFS dataset.
+
+Check metadata on the **TrueNAS host**:
+
+```bash
+sudo zfs list -r -t filesystem -o name,mountpoint tank/appdata
+sudo stat -c '%u:%g %a %n' /mnt/tank/appdata/cleanuparr
+```
+
+The dataset listing establishes filesystem boundaries; `stat` alone only establishes that the path exists and reports basic permissions. If the path is already a dataset mountpoint, inspect that dataset before changing storage.
+
+The chosen migration preserved the old ordinary directory at `/mnt/tank/appdata/cleanuparr-retired`, then created the dedicated dataset through **Datasets → tank/appdata → Add Dataset**, using the Apps preset and access for `apps:apps` (`568:568`). Any such move needs the affected service stopped, the containing dataset protected, and an unused preservation path. Do not delete the old directory to clear the error or repeat the move against the now-active storage. See the [current layout and verification commands](operations.md#storage-and-deployment).
+
+## Cleanuparr issues strikes but removes nothing
+
+First inspect the newest events. Entries marked **Dry Run** are simulated. In the November 29 session, simulated state was purged when leaving Dry Run, and the next queue check gave all five affected downloads their first live strike. Historical dry-run messages can remain in the log view.
+
+Check the saved rule in **Queue Cleaner**, including its threshold and the matching download type. The intended setup uses 24 strikes with five-minute checks. A first strike does not mean the removal threshold has been reached; inspect the live count and whether progress is resetting it. The exact saved limits were not visible in the screenshots.
+
+After removal, check **Seeker → Search Enabled**, Cleanuparr events, and Sonarr/Radarr's queue and history for the replacement search and its result. A scheduled job or search request does not prove a new release was grabbed. Leave the existing quality policy in place while diagnosing availability. The [operations notes](operations.md#cleanuparr-stalled-downloads) distinguish observed behavior from intended settings.
+
+If multiple downloads stall together, check qBittorrent's VPN and tracker connectivity too. Cleanuparr's direct internet access is separate from Gluetun/PIA.
+
+## Download client removes completed downloads
+
+On November 29, both Sonarr and Radarr warned that qBittorrent could remove completed downloads before import. A correction has not been confirmed.
+
+In **qBittorrent → Settings → BitTorrent → Seeding Limits**, the intended action is **Stop torrent**. Leave **Remove Completed** enabled in Sonarr/Radarr so their completed-download handling can remove torrents after import and the required seeding. The intended global seeding time is `1440` minutes; individual torrent limits and indexer seeding requirements also need consideration.
+
+Refresh the media managers' health checks and observe an actual import/seeding/removal cycle. Cleanuparr's stalled-download policy does not resolve this completed-download warning.
+
+## Indexers unavailable
+
+The November 29 Sonarr and Radarr System pages reported these Prowlarr indexers unavailable for more than six hours: `1337x`, `ExtraTorrent.st`, `kickasstorrents.to`, `kickasstorrents.ws`, `TorrentByte`, and `Uindex`. No successful retest or repair has been confirmed.
+
+Test the affected indexers in Prowlarr and use each current failure to identify the next step: connectivity, credentials, rate limits, or a browser challenge require different fixes. For challenge errors, check the [FlareSolverr proxy and tag configuration](operations.md#flaresolverr-for-challenged-indexers). FlareSolverr's health does not prove an indexer works.
+
+After testing, verify that Sonarr/Radarr can search through working indexers and find an eligible alternative. Cleanuparr can request a replacement but cannot guarantee one exists. Keep API keys, credentials, and full runtime logs out of the repository.

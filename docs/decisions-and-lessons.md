@@ -82,6 +82,14 @@ Navidrome kept the same external port while adopting its normal internal port. q
 
 Hardlinks need the downloader and library paths to share one filesystem. Being on the same ZFS pool is not enough when the paths cross dataset boundaries.
 
+### Check whether storage is a dataset or a directory
+
+Cleanuparr's retained appdata path existed on disk but did not appear as a child in TrueNAS Datasets. That blocked creation of a dataset at the same path. I chose a dedicated dataset, with the previous directory preserved separately. A bind mount and `create_host_path: false` do not establish that the source is a ZFS dataset; inspect dataset metadata and effective access. The [storage notes](operations.md#storage-and-deployment) record the chosen layout and remaining checks.
+
+### Verify the whole automation cycle
+
+Cleanuparr's dry run showed that it recognized stuck downloads. After disabling Dry Run, the simulated state was cleared and live strikes started at one. Those strikes establish queue processing; they do not prove removal, a replacement search, or a successful new download. I keep those checks separate, especially while the media managers report failing indexers.
+
 ### Check the layer that actually failed
 
 When Jellyfin's HTTPS connection failed, it happened before an HTTP request could reach Jellyfin. I found the route in the host file and editor, but Caddy's container could not see it. That confirmed stale container-visible configuration. An editor save leaving a stale file bind was a possible explanation, not a proven cause.

@@ -33,14 +33,14 @@ I use [Prometheus](infrastructure.md#prometheus) for remote gaming through Apoll
 
 ### Media automation
 
-I run seven services together as one TrueNAS [Arr app](../arr/compose.yaml). Jellyfin, Navidrome, Audiobookshelf, qBittorrent/Gluetun, and Caddy stay in their established stacks. I have connected the apps, imported media, and checked Jellyfin playback with subtitles. My [operations notes](operations.md#media-stack-setup) cover the setup and remaining checks; the web routes live in the existing [Caddyfile](../caddy/Caddyfile).
+I run eight services together as one TrueNAS [Arr app](../arr/compose.yaml). Jellyfin, Navidrome, Audiobookshelf, qBittorrent/Gluetun, and Caddy stay in their established stacks. I have connected the apps, imported media, and checked Jellyfin playback with subtitles. My [operations notes](operations.md#media-stack-setup) cover the setup and remaining checks; the web routes live in the existing [Caddyfile](../caddy/Caddyfile).
 
 | Media | Discover and acquire | Recognize existing files | Play |
 | --- | --- | --- | --- |
 | Movies | Seerr → Radarr | Radarr | Jellyfin on TV/laptop |
 | TV | Seerr → Sonarr | Sonarr | Jellyfin on TV/laptop |
 
-I use Seerr for movie/TV requests, Jellyfin for playback, and qBittorrent's Web UI for download management. I removed Homepage and Cleanuparr to keep the stack simpler. Navidrome and Audiobookshelf remain independent libraries; Downtify handles music acquisition in its own stack.
+I use Seerr for movie/TV requests, Jellyfin for playback, and qBittorrent's Web UI for download management. Cleanuparr returned on November 29, 2026 after an earlier removal. Its private HTTPS UI is reachable, Sonarr/Radarr and qBittorrent have been added, and live checks are issuing strikes to five stuck Sonarr downloads. A complete removal and replacement cycle remains unverified. The [operations notes](operations.md#cleanuparr-stalled-downloads) describe the dedicated `tank/appdata/cleanuparr` dataset, intended cleanup policy, and remaining checks. Navidrome and Audiobookshelf remain independent libraries; Downtify handles music acquisition in its own stack.
 
 I deployed Downtify on November 23, 2026 through TrueNAS with an `include` pointing to `/mnt/tank/stacks/downtify/compose.yaml`. It uses `568:568`, with private HTTPS at `https://downtify.home.arpa` through Caddy to `10.10.10.10:30081`. Downloads use normal outbound internet access, outside Gluetun/PIA. Dataset ownership, directory permissions, port availability, and quiet Compose validation passed before installation. A download through to Navic playback, playlist import, restart persistence, and backup/restore still need verification.
 
@@ -52,6 +52,7 @@ I deployed Downtify on November 23, 2026 through TrueNAS with an `include` point
 | Bazarr | Movie/TV subtitles |
 | Seerr | Movie/TV discovery and requests |
 | Profilarr | Sonarr/Radarr quality configuration |
+| Cleanuparr | Remove stuck downloads, blocklist releases, and request replacements through Sonarr/Radarr |
 
 ```mermaid
 flowchart TD
@@ -59,6 +60,8 @@ flowchart TD
     Video --> Q[qBittorrent through existing Gluetun]
     P[Prowlarr indexers] -.-> Video
     P -. challenged indexers .-> F[FlareSolverr browser helper]
+    C[Cleanuparr] -. queue cleanup and replacement searches .-> Video
+    C -. download status .-> Q
     Q --> D[torrents/]
     subgraph Dataset[One dataset: tank/data/media]
         D -->|Sonarr / Radarr hardlink| V[movies/ and tv/]
@@ -66,7 +69,7 @@ flowchart TD
     V --> J[Jellyfin]
 ```
 
-I also removed Lidarr and Shelfmark and cleaned up their Prowlarr connection. I checked that they, qui, Homepage, and Cleanuparr are absent from the running Arr app. I kept their appdata and existing torrents/categories, along with my music, audiobooks, and player databases. The [removal notes](operations.md#remove-audio-automation-from-the-existing-app) track the remaining DNS and proxy checks.
+I removed Lidarr and Shelfmark and cleaned up their Prowlarr connection. At the removal check, they, qui, Homepage, and Cleanuparr were absent from the running Arr app; only Cleanuparr has since returned. I retained the retired apps' appdata and existing torrents/categories, along with my music, audiobooks, and player databases. The [removal notes](operations.md#remove-audio-automation-from-the-existing-app) track the remaining DNS and proxy checks.
 
 ## Supporting services
 
@@ -157,6 +160,7 @@ I keep app state and secrets outside Git. The [media mounts](#media-storage) and
 | [Joplin Server](../joplin/compose.yaml) | PostgreSQL; Joplin clients sync here |
 | [Actual Budget](../actual-budget/compose.yaml) | Persistent application state and a scheduled bank-sync job |
 | [LubeLogger](../lubelogger/compose.yaml) | PostgreSQL, application files, and data-protection keys |
+| [Arr](../arr/compose.yaml) | Eight services, seven persistent appdata locations; FlareSolverr is disposable, and Cleanuparr uses APIs without a media mount |
 | [Jellyfin](../jellyfin/compose.yaml) | Application state and read-only shared media |
 | [Audiobookshelf](../audiobookshelf/compose.yaml) | Configuration/metadata and shared audiobooks |
 | [Navidrome](../navidrome/compose.yaml) | Application state and read-only shared music |

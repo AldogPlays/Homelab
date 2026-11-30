@@ -15,7 +15,11 @@ These notes cover completed moves and the explicitly marked retirement work stil
 | Early November | Replaced the eero with Hermes and moved Prometheus from Windows to Ubuntu |
 | November 4–5 | Added snapshot policies and daily PostgreSQL backup/retention jobs |
 | November 6–7 | Removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and the repository; DNS/proxy cleanup remained to be confirmed |
+| November 8 | Completed core Arr setup with Sonarr/Radarr, Seerr, Prowlarr, FlareSolverr, Bazarr, and Profilarr |
 | November 13 | I now use Prometheus for remote gaming with Apollo and Steam Big Picture |
+| November 23 | Deployed Downtify for music acquisition into the shared music library |
+| November 25 | Removed PufferPanel's repository stack and route; runtime retirement remains unverified |
+| November 29 | Reintroduced Cleanuparr into Arr; private HTTPS and live strikes verified, replacement cycle still pending |
 
 ## Deployment and storage refactor
 
@@ -103,7 +107,7 @@ Right after the cleanup, I checked `zpool list tank`: the `5.45T` pool was `ONLI
 
 ## Networking and service changes
 
-I replaced the eero with Hermes, the Flint 2 running OpenWrt, set up the trusted, IoT, and guest networks, and switched remote access to WireGuard. I no longer use Tailscale, AdGuard Home, File Browser, Jackett, or FlareSolverr.
+I replaced the eero with Hermes, the Flint 2 running OpenWrt, set up the trusted, IoT, and guest networks, and switched remote access to WireGuard. I no longer use Tailscale, AdGuard Home, File Browser, or Jackett. FlareSolverr was retired from the earlier setup and reintroduced as an internal Prowlarr helper in the November 8 Arr setup.
 
 I moved Joplin sync from Nextcloud to Joplin Server and verified Immich, Bitwarden, and DAVx5 over private HTTPS on my phone. The [network notes](networking.md) have the current connection details.
 
@@ -135,13 +139,13 @@ I removed Open WebUI, LiteLLM, and SearXNG through TrueNAS app management, then 
 <details>
 <summary>Runtime cleanup still pending</summary>
 
-I removed the three apps from TrueNAS. I still need to confirm that Caddy has loaded the edited configuration and the old DNS entries are gone from Hermes. I now use Prometheus for gaming, but I haven't recorded what happened to its old AI data or confirmed deletion of the TrueNAS appdata datasets and snapshots.
+I removed the three apps from TrueNAS. I still need to confirm their retired proxy endpoints are no longer served and their old DNS entries are gone from Hermes. The November 29 Datasets view still listed `open-webui`, `litellm`, and `searxng` under appdata; their contents and snapshots were not inspected. I now use Prometheus for gaming, but I haven't recorded what happened to its old AI data.
 
 | Location | Remaining work |
 | --- | --- |
-| Caddy | Validate and load the edited Caddyfile; preserve the existing CA and other routes |
+| Caddy | Confirm the retired endpoints are no longer served; validate any further changes and preserve the existing CA and other routes |
 | Hermes | Remove the retired `open-webui.home.arpa`, `litellm.home.arpa`, and `searxng.home.arpa` host entries if explicitly configured; preserve other aliases and the TrueNAS/Prometheus reservations |
-| TrueNAS storage | Confirm whether `/mnt/tank/appdata/open-webui`, `/mnt/tank/appdata/litellm`, and `/mnt/tank/appdata/searxng` and their snapshots were deleted; app removal alone does not establish this |
+| TrueNAS storage | Appdata datasets `open-webui`, `litellm`, and `searxng` were still present on November 29; review retention of their data and snapshots separately |
 | Prometheus startup | I still need to record whether I removed the old `strata-compose.service`, Strata, and `cpu-llm` deployments or replaced the OS |
 | Prometheus storage | I still need to record what I kept or removed from `/srv/ai/strata` and `/srv/ai/cpu-llm` |
 
@@ -159,4 +163,12 @@ I put off the temporary restore-test app and offsite work. These protect data lo
 
 I removed the PufferPanel Compose stack and Caddy route from this repository on November 25, 2026. This repository change does not stop the TrueNAS app or its game containers, reload Caddy, or remove any DNS entries. Runtime removal remains unverified; the old app include points to a Compose file that is no longer in this repository.
 
-I have not deleted `/mnt/tank/appdata/pufferpanel`, `/mnt/tank/data/games/pufferpanel`, `/mnt/tank/backups/pufferpanel`, or their snapshots. The saved-world mount used `data/games/pufferpanel/39ba1262/Saved`. I still need to confirm runtime retirement and decide what data to retain. The retired panel used `pufferpanel.home.arpa`, web port TCP `30080`, and SFTP port TCP `5657`.
+I have not deleted `/mnt/tank/appdata/pufferpanel`, `/mnt/tank/data/games/pufferpanel`, `/mnt/tank/backups/pufferpanel`, or their snapshots. The November 29 Datasets view still showed PufferPanel appdata; the other locations and runtime state were not checked then. The saved-world mount used `data/games/pufferpanel/39ba1262/Saved`. I still need to confirm runtime retirement and decide what data to retain. The retired panel used `pufferpanel.home.arpa`, web port TCP `30080`, and SFTP port TCP `5657`.
+
+## Cleanuparr reintroduction
+
+On November 29, 2026, I brought Cleanuparr back into the existing Arr app to replace downloads stuck in stalled or metadata states. Homepage remains retired. The service uses version `2.11.3`, a manifest digest pin, and UID/GID `568:568`; its private HTTPS route is `cleanuparr.home.arpa`.
+
+I chose a dedicated `tank/appdata/cleanuparr` dataset. The retained ordinary directory at the same mountpoint initially blocked dataset creation. The setup procedure preserved it as `/mnt/tank/appdata/cleanuparr-retired`, then created the new dataset with the Apps preset and mounted its root at `/config`. I reported setup complete; the post-creation ZFS listing and archive check have not been recorded. The [current runbook](operations.md#cleanuparr-stalled-downloads) contains maintenance checks rather than instructions to repeat that move.
+
+I added Sonarr, Radarr, and qBittorrent, reviewed dry-run activity, then disabled Dry Run. The screenshots show the private UI working and five downloads receiving live strikes after simulated state was cleared. Queue Cleaner and Seeker are scheduled every five minutes. A complete removal, blocklist, replacement search, and new download remain unverified, as do restart persistence and backup recovery.

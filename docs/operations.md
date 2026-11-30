@@ -12,6 +12,7 @@ These are my notes for checking apps, working in the right shell, and deploying 
 | Check an app's status, mounts, or configuration | [Inspect a TrueNAS app](#inspect-a-truenas-app) |
 | Prepare and deploy a change | [Deployment workflow](#deployment-workflow) |
 | Set up movie/TV requests, downloads, and playback | [Media stack setup](#media-stack-setup) |
+| Restore automatic replacement of stalled episodes | [Cleanuparr setup and verification](#cleanuparr-stalled-downloads) |
 | Caddy cannot see an edited route | [Compare host and container files](troubleshooting.md#caddy-route-present-on-host-but-missing-in-container) |
 | Nextcloud rejects a hostname or IP | [Check allowed hosts](troubleshooting.md#nextcloud-untrusted-domain) |
 | A long media transfer stopped | [Interrupted media copy](troubleshooting.md#interrupted-media-copy) |
@@ -106,13 +107,13 @@ I completed the `tank/Apps` migration and deleted that dataset. I use current ba
 
 ## Media stack setup
 
-I installed the [Arr stack](../arr/compose.yaml) through TrueNAS and finished the core setup on November 8, 2026. All seven services are running. Profilarr, FlareSolverr, and Seerr also reported healthy; the other four do not have Compose health checks. I use Seerr for requests, Sonarr/Radarr for downloads and imports, and Jellyfin for playback. I explain how they fit together in my [service guide](services.md#media-automation).
+I installed the [Arr stack](../arr/compose.yaml) through TrueNAS and finished the core setup on November 8, 2026. The seven services retained then were running; Profilarr, FlareSolverr, and Seerr reported healthy at that check. Cleanuparr returned as the eighth service on November 29 and is processing queues. The current Compose file defines health checks for FlareSolverr, Seerr, and Cleanuparr; a current container-health result for Cleanuparr has not been recorded. I use Seerr for requests, Sonarr/Radarr for downloads and imports, and Jellyfin for playback. My [service guide](services.md#media-automation) explains how they fit together.
 
 ### Before deployment
 
 I keep media under one filesystem, `tank/data/media`. The `movies`, `tv`, and `torrents/{movies,tv}` paths are ordinary directories, not child datasets. Sonarr and Radarr need that shared filesystem for hardlinks. My existing music and audiobook libraries stay in place, with read-only overlays protecting them from the video importers.
 
-I keep persistent state under `/mnt/tank/appdata` in six directories: `sonarr`, `radarr`, `prowlarr`, `bazarr`, `seerr`, and `profilarr`. FlareSolverr has no persistent state. The download/import/subtitle writers use UID/GID `568:568` and umask `002`. I check access to the relevant directories and files rather than resetting ownership or ACLs across the whole tree.
+I keep persistent state under `/mnt/tank/appdata` in seven application locations: `sonarr`, `radarr`, `prowlarr`, `bazarr`, `seerr`, `profilarr`, and `cleanuparr`. FlareSolverr has no persistent state. The download/import/subtitle writers use UID/GID `568:568` and umask `002`. I check access to the relevant directories and files rather than resetting ownership or ACLs across the whole tree.
 
 Before a deployment change, I back up the affected app state and check mounts, permissions, and port availability. These checks run on the **TrueNAS host**:
 
@@ -123,7 +124,7 @@ sudo docker compose --env-file /dev/null \
   -f /mnt/tank/stacks/arr/compose.yaml config --quiet
 ```
 
-Quiet Compose validation passed after the removals. I also validated Caddy and compared the host/container Caddyfile hashes; they matched. I still need to confirm the Caddy reload and retired DNS cleanup. My editor environment has no Docker Compose or Caddy validator, so those checks belong on TrueNAS.
+Quiet Compose validation passed after the earlier removals. I also validated Caddy and compared the host/container Caddyfile hashes; they matched at that time. Cleanuparr's restored private HTTPS route worked on November 29, but removal of the other retired DNS/proxy endpoints still needs checking. My editor environment has no Docker Compose or Caddy validator, so native validation belongs on TrueNAS.
 
 ### Deploy and connect
 
@@ -139,8 +140,9 @@ The default Compose bridge connects the Arr services. I use internal service nam
 | Bazarr | `http://bazarr:6767` | `bazarr.home.arpa` | 6767 |
 | Seerr | `http://seerr:5055` | `seerr.home.arpa` | 5055 |
 | Profilarr | `http://profilarr:6868` | `profilarr.home.arpa` | 6868 |
+| Cleanuparr | `http://cleanuparr:11011` | `cleanuparr.home.arpa` | 11011 |
 
-These ports bind to `10.10.10.10`, and the six private names resolve there through Hermes. I use the existing [Caddyfile](../caddy/Caddyfile) for their HTTPS routes. Profilarr's `ORIGIN` is the single URL `https://profilarr.home.arpa`.
+These ports bind to `10.10.10.10`, and the seven private names resolve there through Hermes. I use the existing [Caddyfile](../caddy/Caddyfile) for their HTTPS routes. Profilarr's `ORIGIN` is the single URL `https://profilarr.home.arpa`.
 
 My other media endpoints are qBittorrent at `http://10.10.10.10:33080`, Jellyfin at `http://10.10.10.10:30013`, Navidrome at `http://10.10.10.10:30043`, and Audiobookshelf at `http://10.10.10.10:30067`. Credentials and API keys stay in runtime settings outside Git.
 
@@ -204,7 +206,7 @@ References: [FlareSolverr v3.5.2](https://github.com/FlareSolverr/FlareSolverr/t
 
 I decided to keep Arr focused on movies and TV, so I removed Lidarr and Shelfmark from Compose and cleaned up the Prowlarr connection. I confirmed that neither container remains in the Arr app; qui is absent too. Navidrome and Audiobookshelf remain in their separate stacks with their existing mounts, libraries, and listening progress.
 
-I kept the retired apps' state under `/mnt/tank/appdata`, along with existing torrents and download categories. The old `lidarr` and `shelfmark-audiobooks` categories can remain unused. I removed the retired Caddy routes from source, but still need to confirm the reload and deletion of `lidarr.home.arpa` and `shelfmark.home.arpa` from Hermes. My Navidrome and Audiobookshelf routes stay in place.
+I kept the retired apps' state under `/mnt/tank/appdata`, along with existing torrents and download categories. The old `lidarr` and `shelfmark-audiobooks` categories can remain unused. I removed the retired Caddy routes from source, but still need to confirm those endpoints are no longer served and that `lidarr.home.arpa` and `shelfmark.home.arpa` were removed from Hermes. My Navidrome and Audiobookshelf routes stay in place.
 
 ### Remove Homepage and Cleanuparr
 
@@ -217,11 +219,105 @@ sudo docker ps -a --filter 'name=ix-arr-' \
   --format 'table {{.Names}}\t{{.Status}}'
 ```
 
-The remaining services are `sonarr`, `radarr`, `prowlarr`, `flaresolverr`, `bazarr`, `seerr`, and `profilarr`. Caddy validation passed and the host/container files matched. I still need to confirm that Caddy was reloaded and remove any retired `homepage.home.arpa` and `cleanuparr.home.arpa` DNS entries, alongside the earlier audio names. I preserve the Caddyfile inode and existing CA state when making those changes.
+The seven services retained at that time were `sonarr`, `radarr`, `prowlarr`, `flaresolverr`, `bazarr`, `seerr`, and `profilarr`. Caddy validation passed and the host/container files matched. Cleanuparr [returned on November 29](#cleanuparr-stalled-downloads), and `cleanuparr.home.arpa` is now active again. Homepage and the earlier audio names remain retired; their DNS and served-route cleanup still need confirmation. I preserve the Caddyfile inode and existing CA state when making those changes.
+
+### Cleanuparr: stalled downloads
+
+I brought Cleanuparr back into the existing Arr app on November 29, 2026. Its private HTTPS UI is reachable, and live queue checks are issuing strikes to stuck Sonarr downloads. The first removal, blocklist entry, and successful replacement download still need verification.
+
+The service uses official version `2.11.3`, pinned by its verified multi-platform manifest digest, UID/GID `568:568`, umask `077`, bounded container logs, and a `/health` check. It connects through APIs and has no media or Docker socket mount. Its non-root startup leaves storage ownership to the host.
+
+#### Storage and deployment
+
+The selected storage layout uses a dedicated ZFS dataset, `tank/appdata/cleanuparr`, with its root mounted at `/config`. The earlier ordinary directory blocked dataset creation even though it was absent from the Datasets list. The setup procedure preserved that directory under `cleanuparr-retired` before creating the dataset with the Apps preset and access for `apps:apps` (`568:568`). I reported setup complete afterward; a post-creation ZFS listing and archive check have not been recorded.
+
+| Location | Purpose |
+| --- | --- |
+| `/mnt/tank/appdata/cleanuparr` | Dedicated dataset mountpoint, bound directly to `/config`; no `queue-cleaner` subfolder |
+| `/mnt/tank/appdata/cleanuparr-retired` | Preservation location for the previous ordinary directory and old settings |
+| `tank/data/media` | Existing shared media dataset; Cleanuparr needs no direct mount or new media datasets |
+
+For maintenance, verify the dataset and access on the **TrueNAS host**:
+
+```bash
+sudo zfs list -o name,mountpoint tank/appdata/cleanuparr
+sudo setpriv --reuid=568 --regid=568 --clear-groups \
+  test -r /mnt/tank/appdata/cleanuparr
+sudo setpriv --reuid=568 --regid=568 --clear-groups \
+  test -w /mnt/tank/appdata/cleanuparr
+sudo setpriv --reuid=568 --regid=568 --clear-groups \
+  test -x /mnt/tank/appdata/cleanuparr
+```
+
+Compose has `create_host_path: false`; this prevents creation of a missing directory but does not prove an existing path is a dataset. Do not repeat the old directory move against the active dataset. The [dataset troubleshooting notes](troubleshooting.md#dataset-creation-reports-an-existing-path) explain the distinction. Snapshot coverage and recovery still need checking in the [backup notes](backups.md#coverage-gaps).
+
+Manage updates through **Apps → arr → Edit → Save**, keeping the existing include:
+
+```yaml
+include:
+  - path: /mnt/tank/stacks/arr/compose.yaml
+```
+
+Private access is `https://cleanuparr.home.arpa`, through Caddy to `10.10.10.10:11011`; direct access is `http://10.10.10.10:11011`. The private URL worked in the November 29 browser session. Keep the Hermes record pointing to `10.10.10.10` and preserve Caddy's CA state. For future proxy edits, compare the bound file and validate before reloading; see [Caddy troubleshooting](troubleshooting.md#caddy-route-present-on-host-but-missing-in-container). A fresh native Compose/Caddy validation result for this deployment has not been recorded.
+
+#### Connections and cleanup policy
+
+I added Sonarr and Radarr under **Media Managers**, and qBittorrent under **Download Clients**:
+
+| Connection | API address | Credential source |
+| --- | --- | --- |
+| Sonarr | `http://sonarr:8989` | Sonarr Settings → General → Security |
+| Radarr | `http://radarr:7878` | Radarr Settings → General → Security |
+| qBittorrent | `http://10.10.10.10:33080` | Existing Web UI account |
+
+Keys and passwords stay in the UI/runtime storage outside Git. Sonarr queue processing is evidenced by live strikes; Radarr was added, but its cleanup and replacement workflow has not yet been observed.
+
+These are the intended settings from setup. They live in Cleanuparr's UI, **not in Compose**. The screenshots establish live operation and scheduling, but do not show every saved rule field or the saved strike limits.
+
+| Setting | Setup policy |
+| --- | --- |
+| General → Dry Run | Off after reviewing simulated activity; live strikes confirmed |
+| Queue Cleaner | Enabled, every 5 minutes; schedule confirmed |
+| Stalled rule | 24 strikes; public torrents only; applies to All; completion range 0–100% |
+| Reset Strikes on Progress | Enabled; minimum progress left blank |
+| Change Category / Delete Private | Off |
+| Downloading Metadata Max Strikes | 24 for the public-only queue; review this global setting before adding private torrents |
+| Failed Import / Errored Max Strikes | 0; Force Import off |
+| Slow Download Rules | None enabled |
+| Process downloads with no content ID | Off |
+| Seeker | Search Enabled on; 5-minute interval; Proactive Search off; schedule confirmed |
+| Download Cleaner, Malware Blocker, Blacklist Sync | Off; dashboard shows them not scheduled |
+
+With that policy, a matching public download accumulates strikes while it remains stuck. At the configured limit, Queue Cleaner removes it and blocklists the release through the media manager. Seeker queues a replacement search when searching is enabled. The intended 24 strikes at five-minute intervals allow roughly two hours of stalled checks; this is not a 24-hour timeout or a guaranteed completion time. Progress can reset stalled strikes.
+
+Replacement searches still depend on working indexers and an eligible release under Sonarr/Radarr's existing quality settings. A scheduled Seeker job alone does not prove a replacement was found. Proactive Search is separate from replacement searches.
+
+#### What is confirmed and what remains
+
+The November 29 screenshots show four stalled downloads and one stuck downloading metadata. At 23:29, as displayed in the app, simulated data was purged when leaving Dry Run. At 23:30, all five had their first live strike. The earlier simulated counts did not carry into those live counts. Old dry-run messages remain historical evidence; use the newest events to assess current behavior.
+
+| Check | Latest evidence |
+| --- | --- |
+| Cleanuparr UI and private HTTPS | Working; UI reports v2.11.3 |
+| Queue Cleaner and Seeker schedules | Both every 5 minutes |
+| Sonarr queue and download-client integration | Five live strike entries |
+| Radarr integration | Added during setup; cleanup/search outcome unverified |
+| Removal, blocklisting, replacement search and download | Not yet observed as a complete cycle |
+| Container health, restart persistence, dataset metadata and recovery | Still need explicit checks |
+
+Two existing issues also remain unresolved: Sonarr and Radarr warn that qBittorrent removes completed downloads, and several Prowlarr indexers have been unavailable for over six hours. See [torrent cleanup](#torrent-cleanup) and [indexer troubleshooting](troubleshooting.md#indexers-unavailable). Cleanuparr's live detection does not establish that either issue is fixed.
+
+If many downloads stall together, inspect Gluetun/PIA as well as the torrents. Cleanuparr runs outside the VPN, so its own internet connectivity does not establish that qBittorrent's VPN is healthy. Completed downloads failing on paths, permissions, or disk space need the underlying import problem fixed.
+
+Before future upgrades, preserve an application-consistent backup and verify the new version after deployment. An image downgrade does not undo database migrations. If retiring Cleanuparr again, remove only its service and route through the existing deployment workflow, retaining appdata and snapshots until a separate retention decision.
+
+References: [installation](https://cleanuparr.github.io/docs/installation/detailed/), [v2.11.3 startup script](https://github.com/Cleanuparr/Cleanuparr/blob/v2.11.3/code/entrypoint.sh), [queue rules](https://cleanuparr.github.io/docs/configuration/queue-cleaner/), [Seeker](https://cleanuparr.github.io/docs/configuration/seeker/), [Dry Run](https://cleanuparr.github.io/docs/configuration/general/), [versioning](https://cleanuparr.github.io/docs/installation/versioning/).
 
 ### Torrent cleanup
 
-I use qBittorrent's seeding limits with Sonarr/Radarr's completed download handling. Both apps have **Remove Completed** enabled. My intended qBittorrent policy is to stop after `1440` minutes of total seeding, with ratio and inactive-seeding limits off. I use **Stop torrent**, leaving removal of successfully imported downloads to Sonarr/Radarr.
+My intended policy combines qBittorrent's seeding limits with Sonarr/Radarr's completed download handling. Both apps were configured with **Remove Completed** enabled. qBittorrent should use **Stop torrent** after `1440` minutes of total seeding, with ratio and inactive-seeding limits off, leaving removal of successfully imported downloads to Sonarr/Radarr.
+
+The November 29 System pages in both apps warn that qBittorrent is set to remove completed downloads before import. That conflicts with the intended policy, and a correction has not been confirmed. Check **qBittorrent → Settings → BitTorrent → Seeding Limits** and set its action to **Stop torrent**; retain Sonarr/Radarr's completed-download handling. Recheck the warnings and observe an import/seeding/removal cycle. See [troubleshooting](troubleshooting.md#download-client-removes-completed-downloads).
 
 I still need to observe a torrent completing that cycle. Existing torrents can have individual limits, and indexer seeding goals can override global settings. A torrent at 100% may still be seeding or queued; that alone does not mean it is ready for removal. I keep any tracker-specific requirements in mind when changing those limits.
 
@@ -240,11 +336,12 @@ Those paths share the video's data. Removing the torrent's link leaves the libra
 The core stack is usable. My remaining checks are:
 
 - Observe automatic torrent removal after import and the seeding limit.
-- Confirm the retired DNS entries and Caddy reload, and check Radarr's updated score minimum.
+- Confirm the retired DNS/proxy endpoints are gone, and check Radarr's updated score minimum.
 - Verify a TV hardlink, external subtitle download/write, and playback with subtitles/resume on both the TV and laptop.
 - Check Seerr on my phone and notifications if I enable them.
-- Review any remaining Sonarr, Radarr, and Bazarr System warnings.
-- Check the six persistent Arr appdata locations against my [backup policy](backups.md#coverage-gaps) and test recovery.
+- Resolve the qBittorrent completed-download warning and failed Prowlarr indexers; review other Sonarr, Radarr, and Bazarr System warnings.
+- Observe Cleanuparr remove and blocklist a stuck release, request a replacement, and get a new download; verify its settings persist after an intentional restart.
+- Check all seven persistent Arr appdata locations against my [backup policy](backups.md#coverage-gaps), including the new Cleanuparr dataset, and test recovery.
 
 I haven't established Jellyfin hardware acceleration; its Compose file has no GPU mapping. I check playback information and actual resource use before changing transcoding settings or adding resource limits. Container logs are bounded, while app-internal logs and backups have their own retention settings. I review release notes and backups before changing image pins, since rolling an image back may not reverse a database migration.
 

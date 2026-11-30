@@ -27,7 +27,7 @@ I use Hermes to connect the lab, TrueNAS for apps and storage, and [Prometheus](
 | Personal cloud | Nextcloud for files, calendar, contacts, and bookmarks; Immich for photos and videos; Vaultwarden for passwords |
 | Notes and budgeting | Joplin Server for notes synchronization; Actual Budget with SimpleFIN imports |
 | Media | Jellyfin for movies and TV; Audiobookshelf for purchased audiobooks; Navidrome for music |
-| Media automation | Sonarr for TV; Radarr for movies; Seerr for requests; Prowlarr for indexers; FlareSolverr for indexer challenges; Bazarr for subtitles; Profilarr for quality profiles |
+| Media automation | Sonarr for TV; Radarr for movies; Seerr for requests; Prowlarr for indexers; FlareSolverr for indexer challenges; Bazarr for subtitles; Profilarr for quality profiles; Cleanuparr for stalled-download cleanup and replacement searches |
 | Downloads | qBittorrent with Gluetun/PIA; Downtify for music downloads into Navidrome's library |
 | Gaming | Crafty 4 for Minecraft; Apollo and Steam Big Picture on Prometheus for remote gaming |
 | Personal projects | LubeLogger for truck maintenance, modifications, and fuel |
@@ -35,6 +35,8 @@ I use Hermes to connect the lab, TrueNAS for apps and storage, and [Prometheus](
 | Supporting services | Caddy for private HTTPS; code-server for editing and Git; PostgreSQL and Valkey for app databases and caches |
 
 I cover the apps, dependencies, and clients in my [service guide](docs/services.md), and the hardware, storage, and network in [infrastructure](docs/infrastructure.md) and [networking](docs/networking.md). My [operations notes](docs/operations.md) cover setup and maintenance. I keep the reasoning behind the setup and what I've learned in [decisions and lessons](docs/decisions-and-lessons.md).
+
+Cleanuparr returned to the Arr stack on November 29, 2026. Private HTTPS and live strike tracking are working; the first successful removal and replacement still need verification. The [current setup and remaining checks](docs/operations.md#cleanuparr-stalled-downloads) also track the indexer and qBittorrent warnings.
 
 ## Documentation
 

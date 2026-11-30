@@ -55,7 +55,7 @@ tank/                         ZFS pool/root dataset
 │   ├── docs/                 ordinary directory; documentation
 │   └── scripts/              ordinary directory; maintenance script sources
 ├── appdata/                  ZFS dataset
-│   └── <app>/                per-app ZFS dataset; runtime state and secrets
+│   └── <app>/                dataset or ordinary directory; runtime state and secrets
 ├── data/                     ZFS dataset
 │   ├── files/                ZFS dataset; Nextcloud user files
 │   ├── photos/               ZFS dataset; Immich photo/video data
@@ -63,6 +63,8 @@ tank/                         ZFS pool/root dataset
 │   └── media/                ZFS dataset
 │       ├── audiobooks/       ordinary directory
 │       ├── music/            ordinary directory
+│       ├── movies/           ordinary directory
+│       ├── tv/               ordinary directory
 │       └── torrents/         ordinary directory
 └── backups/                  ZFS dataset
     ├── databases/            ZFS dataset; per-app backup directories within it
@@ -84,6 +86,8 @@ Runtime state, databases, secrets, and user data stay outside Git. Compose refer
 
 ### Application-specific paths
 
+The Cleanuparr setup uses a dedicated `tank/appdata/cleanuparr` dataset, mounted directly at `/config`. The previous ordinary directory was assigned the preservation path `/mnt/tank/appdata/cleanuparr-retired`; the [operations notes](operations.md#storage-and-deployment) record the reported setup and outstanding host checks. A path existing under appdata does not by itself establish a child dataset; ordinary directories do not appear as separate entries in TrueNAS Datasets. See [dataset troubleshooting](troubleshooting.md#dataset-creation-reports-an-existing-path).
+
 I keep Crafty's server files in `appdata/crafty-4/servers`. The former `tank/Apps` layout is retired; see [migration history](migrations.md) for the cutover and [media storage](services.md#media-storage) for Audiobookshelf's preserved container path.
 
 The media directories share one ZFS filesystem, so hardlinks can stay within that filesystem. qBittorrent currently mounts only `media/torrents` at `/data/torrents`. The [media storage notes](services.md#media-storage) list the actual mounts.
@@ -92,7 +96,7 @@ The media directories share one ZFS filesystem, so hardlinks can stay within tha
 
 ## Storage access and protection
 
-Each application has its own service identity and dataset access. Effective access depends on:
+Each application runs with a configured service identity and scoped storage access. Effective access depends on:
 
 - File ownership and Unix permission bits (POSIX permissions).
 - Supplementary groups.

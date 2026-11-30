@@ -107,7 +107,7 @@ nextcloud.home.arpa {
     reverse_proxy 10.10.10.10:30027
 }
 
-# Arr stack: source prepared; DNS and reload are part of the rollout.
+# Arr stack: private HTTPS routes.
 sonarr.home.arpa {
     tls internal
 
@@ -142,4 +142,11 @@ profilarr.home.arpa {
     tls internal
 
     reverse_proxy http://10.10.10.10:6868
+}
+
+# Cleanuparr: private HTTPS access verified 2026-11-29.
+cleanuparr.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:11011
 }

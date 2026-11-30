@@ -71,13 +71,15 @@ A newly created snapshot can show `USED 0B` before changes cause it to retain bl
 
 ### Coverage gaps
 
-My Arr stack keeps persistent state in `/mnt/tank/appdata/{sonarr,radarr,prowlarr,bazarr,seerr,profilarr}`. These paths fall under my appdata snapshot policy, but I haven't checked their snapshots or tested an application-consistent backup and restore since setup. They are not included in the five-app PostgreSQL export job. FlareSolverr has no persistent state. I also kept the retired media apps' appdata; removing their containers did not remove that data or its snapshots.
+My Arr stack keeps persistent state in seven locations: `/mnt/tank/appdata/{sonarr,radarr,prowlarr,bazarr,seerr,profilarr,cleanuparr}`. These paths fall under my intended appdata snapshot coverage, but I haven't checked their current snapshots or tested an application-consistent backup and restore since setup. They are outside the five-app PostgreSQL export job. FlareSolverr has no persistent state. Retired media apps' retained appdata also needs a deliberate retention decision.
 
-Open WebUI, LiteLLM, and SearXNG were removed from TrueNAS. Deletion of their appdata datasets and snapshots has not been confirmed; repository cleanup does not remove either. The [retirement notes](migrations.md#local-ai-retirement) list the locations to check. Prometheus storage remains outside the TrueNAS snapshot policy.
+[Cleanuparr returned on November 29](operations.md#cleanuparr-stalled-downloads) using the dedicated `tank/appdata/cleanuparr` dataset layout. Verify the dataset, its inclusion in recursive appdata snapshot tasks, and a successful child-dataset snapshot. Its SQLite state needs separate backup/restore testing. Also verify preservation of the previous ordinary directory at `/mnt/tank/appdata/cleanuparr-retired`; as a directory within `tank/appdata`, it uses the parent's snapshots. Live queue checks do not establish backup coverage or recovery.
+
+Open WebUI, LiteLLM, and SearXNG were removed from TrueNAS app management. The November 29 Datasets view still listed their appdata datasets; their snapshots and contents were not inspected. Repository cleanup does not remove stored state. The [retirement notes](migrations.md#local-ai-retirement) list the locations to check. Prometheus storage remains outside the TrueNAS snapshot policy.
 
 The policy excludes `tank/data/games` and does not cover `tank/backups`. Crafty server content lives in appdata and is covered there. I considered a daily 04:30 snapshot of the backup dataset with seven-day retention, but I haven’t verified that it is enabled.
 
-I keep the former PufferPanel storage locations and remaining runtime checks in my [retirement notes](migrations.md#pufferpanel-retirement). Repository removal does not delete its stored state, saved worlds, backups, or snapshots.
+The November 29 Datasets view also still listed PufferPanel appdata. I keep its other storage locations and remaining runtime checks in my [retirement notes](migrations.md#pufferpanel-retirement). Repository removal does not delete its stored state, saved worlds, backups, or snapshots.
 
 ## PostgreSQL logical backups
 

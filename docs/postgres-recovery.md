@@ -34,7 +34,7 @@ Each app needs a compatible PostgreSQL version and its related application files
 | Joplin | `ix-joplin-postgres-1` | 18.6 | `tank/appdata/joplin` |
 | LubeLogger | `ix-lubelogger-postgres-1` | 18.6 | `tank/appdata/lubelogger` |
 
-I checked the backup-client versions below, but didn’t run a separate server-version query. Before restoring, I need to confirm the source server version, container image, and required extensions. Immich requires an appropriate PostgreSQL image with its extension support; a plain PostgreSQL image may not be sufficient.
+I checked the backup-client versions above, but didn’t run a separate server-version query. Before restoring, I need to confirm the source server version, container image, and required extensions. Immich requires an appropriate PostgreSQL image with its extension support; a plain PostgreSQL image may not be sufficient.
 
 Each completed timestamped directory contains:
 
