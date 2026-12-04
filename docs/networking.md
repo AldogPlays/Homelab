@@ -71,6 +71,12 @@ WireGuard is separate from the outbound Gluetun/PIA VPN used by qBittorrent. See
 
 I connect to Prometheus directly for game streaming. I still need to record the Apollo client pairing, host firewall settings, and results over WireGuard.
 
+### Syncthing
+
+I use Syncthing over the trusted LAN and WireGuard for remote access. Its Compose ports bind to `10.10.10.10`: TCP `8384` for the web UI and TCP/UDP `22000` for device synchronization. Caddy proxies `https://syncthing.home.arpa` to the web UI; file transfers connect directly to Syncthing. I keep these ports private rather than forwarding them from the internet.
+
+Discovery and relay settings live in Syncthing app state, outside Git; the Compose bindings alone do not establish those settings.
+
 ## DNS, certificates, and proxy routes
 
 My devices need to trust Caddy's public root certificate. Its existing CA state needs to stay intact during maintenance; only the public root certificate belongs on clients. Caddy adds no authentication of its own, so each app still controls access.

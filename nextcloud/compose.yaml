@@ -25,6 +25,18 @@ services:
         target: /var/www/html/data
         bind:
           create_host_path: false
+      - type: bind
+        source: /mnt/tank/data/office
+        target: /external/office
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/data/creative
+        target: /external/creative
+        read_only: true
+        bind:
+          create_host_path: false
     depends_on:
       postgres:
         condition: service_healthy

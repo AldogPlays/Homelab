@@ -139,6 +139,16 @@ After removal, check **Seeker → Search Enabled**, Cleanuparr events, and Sonar
 
 If multiple downloads stall together, check qBittorrent's VPN and tracker connectivity too. Cleanuparr's direct internet access is separate from Gluetun/PIA.
 
+## qBittorrent stuck on loopback
+
+On November 30, I found qBittorrent's network interface set to `lo` while downloads were stuck fetching metadata and DHT showed zero nodes. I changed it to `tun0`. The Compose down callback deliberately selects loopback when forwarding stops; a missed up callback can leave that setting in place. I have not established whether a missed callback caused this incident or confirmed the listening port after the manual change.
+
+On December 2, a restart left the network interface on loopback again (reported as `lo0`). I later confirmed the helper mount and localhost API HTTP 200, but the shared port file was zero bytes. Gluetun connected the OpenVPN tunnel, then failed certificate verification against PIA's forwarding API: the presented server name ended in `-2a`, while the expected name ended in `-0a`. Forwarding never published a valid assignment, so the helper had no port to apply. This forwarding failure is distinct from the earlier suspected missed callback.
+
+I follow the [PIA server-refresh and recovery procedure](operations.md#pia-certificate-mismatch-and-empty-port-file): refresh the catalogue inside the **gluetun container**, then reapply the complete TrueNAS app. The repository requests periodic server updates every 480 hours. On December 2, the updater completed without a reported error, and I reported that the setup looked good after the refresh/reapply procedure. A subsequent restart recovery check remains pending. If a refreshed connection has the same mismatch, I review the selected PIA endpoint and try a different region. I preserve certificate verification and never treat a historical cached port as a current assignment.
+
+I check that Gluetun is healthy, qBittorrent uses `tun0`, its listening port matches the nonempty shared file, and localhost API authentication bypass remains enabled. Changing the interface alone does not establish that the forwarded port is correct. A firewalled indicator alone does not establish that the VPN is down. I run `/gluetun-entrypoint healthcheck` only in Gluetun; from qBittorrent I use the shared loopback HTTP health endpoint in the runbook. Hiding a missing-executable error would otherwise look like an unhealthy VPN.
+
 ## Download client removes completed downloads
 
 On November 29, both Sonarr and Radarr warned that qBittorrent could remove completed downloads before import. A correction has not been confirmed.

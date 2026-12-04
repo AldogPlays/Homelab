@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv sh
+
+# LinuxServer supervises this service alongside qBittorrent.
+exec s6-setuidgid abc /bin/sh /opt/vpn-port-sync/sync-port.sh

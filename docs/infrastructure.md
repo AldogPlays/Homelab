@@ -59,6 +59,8 @@ tank/                         ZFS pool/root dataset
 ├── data/                     ZFS dataset
 │   ├── files/                ZFS dataset; Nextcloud user files
 │   ├── photos/               ZFS dataset; Immich photo/video data
+│   ├── office/               ZFS dataset; synchronized Office files
+│   ├── creative/             ZFS dataset; synchronized Creative files
 │   ├── games/                ZFS dataset; shared filesystem for game saves
 │   └── media/                ZFS dataset
 │       ├── audiobooks/       ordinary directory
@@ -67,6 +69,7 @@ tank/                         ZFS pool/root dataset
 │       ├── tv/               ordinary directory
 │       └── torrents/         ordinary directory
 └── backups/                  ZFS dataset
+    ├── aegis/                ZFS dataset; encrypted Aegis backups
     ├── databases/            ZFS dataset; per-app backup directories within it
     └── bin/                  ordinary directory; protected operational scripts
 ```
@@ -86,6 +89,14 @@ Runtime state, databases, secrets, and user data stay outside Git. Compose refer
 
 ### Application-specific paths
 
+I keep Syncthing state at `/mnt/tank/appdata/syncthing`, mounted at `/var/syncthing`. Its synchronized datasets have separate mounts:
+
+| Host path | Syncthing path | Purpose |
+| --- | --- | --- |
+| `/mnt/tank/backups/aegis` | `/sync/aegis` | Encrypted Aegis backups |
+| `/mnt/tank/data/office` | `/sync/office` | Office files |
+| `/mnt/tank/data/creative` | `/sync/creative` | Creative files |
+
 The Cleanuparr setup uses a dedicated `tank/appdata/cleanuparr` dataset, mounted directly at `/config`. The previous ordinary directory was assigned the preservation path `/mnt/tank/appdata/cleanuparr-retired`; the [operations notes](operations.md#storage-and-deployment) record the reported setup and outstanding host checks. A path existing under appdata does not by itself establish a child dataset; ordinary directories do not appear as separate entries in TrueNAS Datasets. See [dataset troubleshooting](troubleshooting.md#dataset-creation-reports-an-existing-path).
 
 I keep Crafty's server files in `appdata/crafty-4/servers`. The former `tank/Apps` layout is retired; see [migration history](migrations.md) for the cutover and [media storage](services.md#media-storage) for Audiobookshelf's preserved container path.
@@ -101,6 +112,8 @@ Each application runs with a configured service identity and scoped storage acce
 - File ownership and Unix permission bits (POSIX permissions).
 - Supplementary groups.
 - Dataset access control lists (ACLs).
+
+Syncthing uses `apps:apps` (`568:568`). I scope its dataset permissions to its app state and the three synchronized locations, with directory traversal and read/write access for that identity. I check effective ACL access as well as ownership and keep the root-only PostgreSQL backup permissions separate. Nextcloud and cron have read-only mounts configured for Office and Creative. I keep the Aegis backup dataset isolated from both containers. Host permissions still need to allow Nextcloud’s identity to read and traverse Office and Creative; the mounts do not grant filesystem access by themselves.
 
 The [permissions procedure](troubleshooting.md#storage-permissions) explains how to inspect effective access without recursively changing the storage tree.
 

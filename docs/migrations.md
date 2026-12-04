@@ -20,6 +20,7 @@ These notes cover completed moves and the explicitly marked retirement work stil
 | November 23 | Deployed Downtify for music acquisition into the shared music library |
 | November 25 | Removed PufferPanel's repository stack and route; runtime retirement remains unverified |
 | November 29 | Reintroduced Cleanuparr into Arr; private HTTPS and live strikes verified, replacement cycle still pending |
+| December 2 | Identified PIA forwarding certificate mismatch; server updater completed and recovery was reported working after refresh/reapply, with a subsequent restart check pending |
 
 ## Deployment and storage refactor
 
@@ -171,4 +172,4 @@ On November 29, 2026, I brought Cleanuparr back into the existing Arr app to rep
 
 I chose a dedicated `tank/appdata/cleanuparr` dataset. The retained ordinary directory at the same mountpoint initially blocked dataset creation. The setup procedure preserved it as `/mnt/tank/appdata/cleanuparr-retired`, then created the new dataset with the Apps preset and mounted its root at `/config`. I reported setup complete; the post-creation ZFS listing and archive check have not been recorded. The [current runbook](operations.md#cleanuparr-stalled-downloads) contains maintenance checks rather than instructions to repeat that move.
 
-I added Sonarr, Radarr, and qBittorrent, reviewed dry-run activity, then disabled Dry Run. The screenshots show the private UI working and five downloads receiving live strikes after simulated state was cleared. Queue Cleaner and Seeker are scheduled every five minutes. A complete removal, blocklist, replacement search, and new download remain unverified, as do restart persistence and backup recovery.
+I added Sonarr, Radarr, and qBittorrent, reviewed dry-run activity, then disabled Dry Run. The screenshots show the private UI working and five downloads receiving live strikes after simulated state was cleared. Queue Cleaner and Seeker were scheduled every five minutes during that setup. By November 30, I observed 10 removals, 10 completed replacement searches, and a replacement for On the Roam S01E03 downloaded and imported into Sonarr. I still need to inspect blocklist entries, verify proactive-search operation after enabling it, and test restart persistence and backup recovery.

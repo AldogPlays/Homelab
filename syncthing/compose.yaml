@@ -1,0 +1,20 @@
+services:
+  syncthing:
+    image: syncthing/syncthing:2.1.7
+    restart: unless-stopped
+
+    environment:
+      PUID: "568"
+      PGID: "568"
+      TZ: America/Los_Angeles
+
+    ports:
+      - "10.10.10.10:8384:8384/tcp"
+      - "10.10.10.10:22000:22000/tcp"
+      - "10.10.10.10:22000:22000/udp"
+
+    volumes:
+      - /mnt/tank/appdata/syncthing:/var/syncthing
+      - /mnt/tank/backups/aegis:/sync/aegis
+      - /mnt/tank/data/office:/sync/office
+      - /mnt/tank/data/creative:/sync/creative

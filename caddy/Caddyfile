@@ -22,6 +22,12 @@ actual-budget.home.arpa {
     reverse_proxy http://10.10.10.10:31012
 }
 
+syncthing.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:8384
+}
+
 audiobookshelf.home.arpa {
     tls internal
 

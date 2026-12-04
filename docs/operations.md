@@ -13,11 +13,13 @@ These are my notes for checking apps, working in the right shell, and deploying 
 | Prepare and deploy a change | [Deployment workflow](#deployment-workflow) |
 | Set up movie/TV requests, downloads, and playback | [Media stack setup](#media-stack-setup) |
 | Restore automatic replacement of stalled episodes | [Cleanuparr setup and verification](#cleanuparr-stalled-downloads) |
+| qBittorrent remains on loopback or has the wrong VPN port | [VPN recovery](#qbittorrent-vpn-recovery) |
 | Caddy cannot see an edited route | [Compare host and container files](troubleshooting.md#caddy-route-present-on-host-but-missing-in-container) |
 | Nextcloud rejects a hostname or IP | [Check allowed hosts](troubleshooting.md#nextcloud-untrusted-domain) |
 | A long media transfer stopped | [Interrupted media copy](troubleshooting.md#interrupted-media-copy) |
 | An application cannot access its files | [Storage permissions](troubleshooting.md#storage-permissions) |
 | Git authentication fails | [Git authentication](#git-authentication) |
+| Check Office, Creative, or Aegis synchronization | [Syncthing checks](#syncthing-checks) |
 | Recover a database | [PostgreSQL recovery](postgres-recovery.md) |
 
 I track the remaining DNS, proxy, storage, and Prometheus work from removing the AI apps in my [retirement checklist](migrations.md#local-ai-retirement).
@@ -104,6 +106,14 @@ I keep documentation edits separate from deployment work. Before changing Compos
 I completed the `tank/Apps` migration and deleted that dataset. I use current backups for recovery. In my [migration history](migrations.md), I record what I retained, reset, and retired.
 
 </details>
+
+## Syncthing checks
+
+I use the private Syncthing web UI to check device connectivity and folder status. Office and Creative stay available locally while offline; I check that changes arrive after reconnecting over the LAN or WireGuard and review sync conflicts before removing files.
+
+For Aegis, I check that a new encrypted backup reaches `/sync/aegis`, Syncthing versioning is enabled for that folder, and `tank/backups/aegis` has daily snapshots with one-month retention. I keep this backup dataset isolated from Nextcloud and cron. A successful transfer does not prove I can restore the vault. My [backup notes](backups.md#aegis-backups) keep the recovery checks together.
+
+If a folder cannot sync, I compare its configured path with the [mount table](infrastructure.md#application-specific-paths), then check effective access for `568:568` on the affected dataset. I avoid recursive ownership changes across unrelated data. The Nextcloud Compose file includes read-only Office and Creative external mounts shared with cron. After a separately approved deployment, I check the External Storage entries and effective read access in Nextcloud; adding mounts alone does not configure those entries.
 
 ## Media stack setup
 
@@ -223,7 +233,7 @@ The seven services retained at that time were `sonarr`, `radarr`, `prowlarr`, `f
 
 ### Cleanuparr: stalled downloads
 
-I brought Cleanuparr back into the existing Arr app on November 29, 2026. Its private HTTPS UI is reachable, and live queue checks are issuing strikes to stuck Sonarr downloads. The first removal, blocklist entry, and successful replacement download still need verification.
+I brought Cleanuparr back into the existing Arr app on November 29, 2026. Its private HTTPS UI is reachable, and live queue checks are issuing strikes to stuck Sonarr downloads. On November 30, I observed 10 removals and 10 completed replacement searches, with some searches grabbing alternatives. A replacement for On the Roam S01E03 finished and appeared in Sonarr. I have not separately inspected the blocklist entries.
 
 The service uses official version `2.11.3`, pinned by its verified multi-platform manifest digest, UID/GID `568:568`, umask `077`, bounded container logs, and a `/health` check. It connects through APIs and has no media or Docker socket mount. Its non-root startup leaves storage ownership to the host.
 
@@ -285,7 +295,7 @@ These are the intended settings from setup. They live in Cleanuparr's UI, **not 
 | Failed Import / Errored Max Strikes | 0; Force Import off |
 | Slow Download Rules | None enabled |
 | Process downloads with no content ID | Off |
-| Seeker | Search Enabled on; 5-minute interval; Proactive Search off; schedule confirmed |
+| Seeker | Replacement searches confirmed at a 5-minute interval overnight; I subsequently enabled proactive search for Sonarr and Radarr, but its first completed cycle and final saved interval still need checking |
 | Download Cleaner, Malware Blocker, Blacklist Sync | Off; dashboard shows them not scheduled |
 
 With that policy, a matching public download accumulates strikes while it remains stuck. At the configured limit, Queue Cleaner removes it and blocklists the release through the media manager. Seeker queues a replacement search when searching is enabled. The intended 24 strikes at five-minute intervals allow roughly two hours of stalled checks; this is not a 24-hour timeout or a guaranteed completion time. Progress can reset stalled strikes.
@@ -299,10 +309,10 @@ The November 29 screenshots show four stalled downloads and one stuck downloadin
 | Check | Latest evidence |
 | --- | --- |
 | Cleanuparr UI and private HTTPS | Working; UI reports v2.11.3 |
-| Queue Cleaner and Seeker schedules | Both every 5 minutes |
+| Queue Cleaner and Seeker schedules | Both observed every 5 minutes before the proactive-search changes; Queue Cleaner policy remains every 5 minutes |
 | Sonarr queue and download-client integration | Five live strike entries |
 | Radarr integration | Added during setup; cleanup/search outcome unverified |
-| Removal, blocklisting, replacement search and download | Not yet observed as a complete cycle |
+| Removal, replacement search and download | November 30: 10 removals, 10 completed replacement searches, and S01E03 downloaded/imported; blocklist entries still need a separate check |
 | Container health, restart persistence, dataset metadata and recovery | Still need explicit checks |
 
 Two existing issues also remain unresolved: Sonarr and Radarr warn that qBittorrent removes completed downloads, and several Prowlarr indexers have been unavailable for over six hours. See [torrent cleanup](#torrent-cleanup) and [indexer troubleshooting](troubleshooting.md#indexers-unavailable). Cleanuparr's live detection does not establish that either issue is fixed.
@@ -313,13 +323,84 @@ Before future upgrades, preserve an application-consistent backup and verify the
 
 References: [installation](https://cleanuparr.github.io/docs/installation/detailed/), [v2.11.3 startup script](https://github.com/Cleanuparr/Cleanuparr/blob/v2.11.3/code/entrypoint.sh), [queue rules](https://cleanuparr.github.io/docs/configuration/queue-cleaner/), [Seeker](https://cleanuparr.github.io/docs/configuration/seeker/), [Dry Run](https://cleanuparr.github.io/docs/configuration/general/), [versioning](https://cleanuparr.github.io/docs/installation/versioning/).
 
+### qBittorrent VPN recovery
+
+On November 30, I prepared this change after finding qBittorrent bound to `lo` and manually switching it to `tun0`. On December 2, I confirmed the helper was mounted and the localhost qBittorrent preferences endpoint returned HTTP 200. Gluetun's settings also showed the shared port-file path and callbacks. Those checks establish that the integration is present; by themselves they do not establish that the helper process repairs settings successfully.
+
+The [Compose file](../qbittorrent/compose.yaml) retains Gluetun's immediate forwarding callbacks and adds a supervised [recovery helper](../qbittorrent/scripts/sync-port.sh) inside qBittorrent. Every 30 seconds, the helper checks Gluetun's loopback health endpoint and reads its assigned port. With a healthy VPN and valid port, it compares qBittorrent's settings, restores `tun0` and the assigned port when needed, clears any fixed interface address, and verifies the result. Random ports and UPnP stay disabled. Failed checks retry on later passes; API responses and credentials are not logged.
+
+The helper runs as `abc` (`568:568`) using LinuxServer's custom-service support. Both script directories are mounted read-only. The new ordinary directory `/mnt/tank/appdata/qbittorrent/port-forward` contains only Gluetun's port file and is read-only in qBittorrent. It belongs under the existing qBittorrent appdata dataset; no new dataset is needed. Gluetun's credentials stay in the existing private environment file and its separate state directory.
+
+#### PIA certificate mismatch and empty port file
+
+After the December 2 restart, qBittorrent returned to loopback (reported as `lo0`). I restored `tun0`, but `/run/port-forward/port` was still zero bytes. Gluetun build `809600f` completed its OpenVPN connection, then rejected the PIA forwarding API certificate: the endpoint presented `Server-12913-2a`, while Gluetun expected `Server-12913-0a`. Forwarding retries continued without publishing an assigned port. This is a forwarding failure after tunnel establishment; it does not establish that the tunnel itself is down. A suppressed failure from `/gluetun-entrypoint healthcheck` in the qBittorrent shell is also inconclusive because that executable belongs to the Gluetun container.
+
+Stale server metadata or an inconsistent PIA endpoint can cause this mismatch. I refresh the server list before reconnecting. The helper cannot create a PIA port assignment, and a saved historical port in Gluetun's output does not prove it is currently bound. I leave certificate verification enabled and do not copy a cached port into the shared file.
+
+In **TrueNAS → Apps → qbittorrent → Shell**, I select the **gluetun container**, then run:
+
+```sh
+/gluetun-entrypoint update -providers "private internet access"
+```
+
+This command is verified against the CLI source for build `809600f`. It refreshes PIA's server metadata in the existing persistent `/gluetun/servers` storage. It can take about a minute. I require a successful exit before continuing; if it fails, I inspect the updater error rather than deleting VPN state or relaxing its validation. This refresh does not reconnect the running VPN process.
+
+After a successful refresh, I apply the complete TrueNAS app using the Edit/Save procedure below. The Compose change adds `UPDATER_PERIOD: "480h"` for later refreshes of the configured provider; this 20-day interval follows Gluetun's guidance against frequent provider polling. The interval does not replace the initial manual refresh or guarantee that a provider endpoint will always be consistent. The refreshed catalogue persists under the existing appdata mount. If the same certificate mismatch remains after reconnecting, I review the newly selected server and choose another PIA region before considering an upstream bug; I do not repeatedly change qBittorrent's port.
+
+Once Gluetun publishes a valid port and its health endpoint succeeds, the helper should apply it on a subsequent 30-second pass. On December 2, I ran the updater in the Gluetun shell; it returned without reporting an error. After the refresh/reapply procedure, I reported that the setup looked good. I record this as reported recovery, rather than an independently captured port comparison or proof that the helper repaired a missed callback. Automatic recovery through a subsequent restart remains unverified; I use the checks below during the next planned restart.
+
+#### Apply after review
+
+A plain container restart does not apply changes to Compose. I reapply the existing TrueNAS app to load the updater setting. The recovery service is designed to start with qBittorrent and retry until the VPN, forwarded port, and API are ready.
+
+For immediate manual recovery, I set **Settings → Advanced → Network interface** to `tun0` and **Optional IP address to bind to** to **All addresses**. In **Connection**, I use PIA's current forwarded port, with random ports and UPnP disabled. I save the settings. The interface change alone does not verify incoming connectivity; the port must match the VPN assignment.
+
+1. I confirm **qBittorrent → Settings → Web UI → Bypass authentication for clients on localhost** is enabled. Both the existing callbacks and the helper need it. LAN authentication remains enabled.
+2. I preserve the current app configuration and an application-consistent appdata backup. On TrueNAS, I confirm the two script directories exist under `/mnt/tank/stacks/qbittorrent` and the custom-service launcher is executable. Compose creates the new port directory if it is missing; I do not move or replace the existing qBittorrent dataset.
+3. I run quiet Compose validation on the TrueNAS host. My editor has no Docker/Compose validator or live container access. Its shell syntax, YAML parsing, and mock API tests passed, but those checks do not establish live behavior.
+4. After deployment approval, I use **Apps → qbittorrent → Edit → Save** with the existing include pointing to `/mnt/tank/stacks/qbittorrent/compose.yaml`. The include is `include:` followed by an indented `- path: /mnt/tank/stacks/qbittorrent/compose.yaml`. I apply the whole app so both services receive the mounts and share the same network namespace; I do not start another Compose project. This can briefly interrupt downloads and seeding. The repository files are already on the host through the `/workspace` mount; committing or pushing them is not required for this local deployment.
+5. I run the checks below and confirm the interface and listening port in the Web UI. For a later, explicitly planned VPN-reconnect test, I verify the helper restores the new assignment and downloads resume without manually changing the interface.
+
+These preflight commands run on the **TrueNAS host**; I replace the example container name with the actual running name:
+
+```bash
+sudo docker ps --filter name=qbittorrent \
+  --format 'table {{.Names}}\t{{.Status}}'
+sudo test -x /mnt/tank/stacks/qbittorrent/custom-services.d/vpn-port-sync
+sudo docker exec ix-qbittorrent-qbittorrent-1 sh -c \
+  'command -v curl && command -v jq && command -v s6-setuidgid'
+sudo docker compose -f /mnt/tank/stacks/qbittorrent/compose.yaml config --quiet
+```
+
+After deployment, I use these read-only checks on the **TrueNAS host**. They print only the numeric forwarding assignment and selected non-secret preferences:
+
+```bash
+sudo docker exec --user 568:568 ix-qbittorrent-qbittorrent-1 \
+  test -r /run/port-forward/port
+sudo docker exec ix-qbittorrent-qbittorrent-1 \
+  curl --noproxy '*' --fail --silent --max-time 5 --output /dev/null http://127.0.0.1:9999/
+sudo docker exec ix-qbittorrent-qbittorrent-1 cat /run/port-forward/port
+sudo docker exec ix-qbittorrent-qbittorrent-1 sh -c \
+  'curl --noproxy "*" --fail --silent --max-time 5 http://127.0.0.1:33080/api/v2/app/preferences | jq "{listen_port, current_network_interface, current_interface_address, random_port, upnp}"'
+```
+
+I expect `tun0`, the same nonzero port in both outputs, an empty interface address, and `false` for random ports and UPnP. A localhost HTTP 403 means the API bypass needs checking. An unreadable port file needs a targeted permission check; I do not recursively change ownership across appdata. DHT and peer connections can take time to recover, and the firewalled indicator is not a substitute for checking these values.
+
+Gluetun's firewall remains the VPN isolation boundary. The helper cannot repair an unhealthy VPN, an unavailable API, or a shared network namespace orphaned by recreating only Gluetun. Compose waits for Gluetun health at startup, and `depends_on.restart: true` coordinates explicit Compose dependency restarts; it does not handle every container crash. If Gluetun is recreated independently, I reapply the complete TrueNAS app. The status-file integration is supported by the current Gluetun configuration but is marked for removal in Gluetun v4; I review it before upgrading the image.
+
+For rollback, I restore the previous qBittorrent Compose configuration and reapply the same TrueNAS app. That removes the helper mounts and restores the original port-file location and callbacks. I retain the appdata and completed media, then verify the VPN interface and forwarded port manually. I do not revert unrelated repository changes.
+
+I can rerun the isolated recovery tests from the repository with `node --test qbittorrent/tests/sync-port.test.mjs` where Node, `/bin/sh`, curl, and jq are available. In code-server, the Node executable is `/app/code-server/lib/node`. The tests use temporary files and mock loopback HTTP servers; they do not connect to the live apps.
+
+References: [Gluetun port forwarding and localhost API access](https://github.com/qdm12/gluetun-wiki/blob/main/setup/advanced/vpn-port-forwarding.md), [server-list updates](https://github.com/qdm12/gluetun-wiki/blob/main/setup/servers.md), [update CLI for build 809600f](https://github.com/passteque/gluetun/blob/809600f56f2215e0fe8cddd85fc0874bba2e450c/internal/cli/update.go), [upstream PIA certificate-mismatch discussion](https://github.com/passteque/gluetun/issues/3295), [LinuxServer custom services](https://docs.linuxserver.io/general/container-customization/#custom-services), [Compose dependency restarts](https://docs.docker.com/compose/how-tos/startup-order/).
+
 ### Torrent cleanup
 
 My intended policy combines qBittorrent's seeding limits with Sonarr/Radarr's completed download handling. Both apps were configured with **Remove Completed** enabled. qBittorrent should use **Stop torrent** after `1440` minutes of total seeding, with ratio and inactive-seeding limits off, leaving removal of successfully imported downloads to Sonarr/Radarr.
 
 The November 29 System pages in both apps warn that qBittorrent is set to remove completed downloads before import. That conflicts with the intended policy, and a correction has not been confirmed. Check **qBittorrent → Settings → BitTorrent → Seeding Limits** and set its action to **Stop torrent**; retain Sonarr/Radarr's completed-download handling. Recheck the warnings and observe an import/seeding/removal cycle. See [troubleshooting](troubleshooting.md#download-client-removes-completed-downloads).
 
-I still need to observe a torrent completing that cycle. Existing torrents can have individual limits, and indexer seeding goals can override global settings. A torrent at 100% may still be seeding or queued; that alone does not mean it is ready for removal. I keep any tracker-specific requirements in mind when changing those limits.
+I still need to observe a torrent completing that cycle. On November 30, On the Roam S01E03 was imported into Sonarr and remained at 100% in qBittorrent with a Seeding status. That is expected while its seeding goal remains unmet: `1440` minutes means 24 hours of seeding, not 24 hours since adding the torrent. I have not verified its individual limit or elapsed seeding time. Existing torrents and indexer seeding goals can override global settings. I check the torrent's own limits, the global Stop torrent action, and Sonarr/Radarr's Remove Completed setting before changing retention. Cleanuparr's 24-strike rule applies to stuck downloads, not this completed episode. [Sonarr documents the import and seeding conditions for removal](https://wiki.servarr.com/sonarr/settings#completed-download-handling).
 
 ### Finish and verify
 
@@ -340,7 +421,7 @@ The core stack is usable. My remaining checks are:
 - Verify a TV hardlink, external subtitle download/write, and playback with subtitles/resume on both the TV and laptop.
 - Check Seerr on my phone and notifications if I enable them.
 - Resolve the qBittorrent completed-download warning and failed Prowlarr indexers; review other Sonarr, Radarr, and Bazarr System warnings.
-- Observe Cleanuparr remove and blocklist a stuck release, request a replacement, and get a new download; verify its settings persist after an intentional restart.
+- Inspect Cleanuparr blocklist entries and the first proactive-search cycle; verify its settings persist after an intentional restart. Removal, replacement searches, and one replacement import have been observed.
 - Check all seven persistent Arr appdata locations against my [backup policy](backups.md#coverage-gaps), including the new Cleanuparr dataset, and test recovery.
 
 I haven't established Jellyfin hardware acceleration; its Compose file has no GPU mapping. I check playback information and actual resource use before changing transcoding settings or adding resource limits. Container logs are bounded, while app-internal logs and backups have their own retention settings. I review release notes and backups before changing image pins, since rolling an image back may not reverse a database migration.
