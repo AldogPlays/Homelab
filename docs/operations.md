@@ -19,7 +19,7 @@ These are my notes for checking apps, working in the right shell, and deploying 
 | A long media transfer stopped | [Interrupted media copy](troubleshooting.md#interrupted-media-copy) |
 | An application cannot access its files | [Storage permissions](troubleshooting.md#storage-permissions) |
 | Git authentication fails | [Git authentication](#git-authentication) |
-| Check Office, Creative, or Aegis synchronization | [Syncthing checks](#syncthing-checks) |
+| Check Aegis synchronization | [Syncthing checks](#syncthing-checks) |
 | Recover a database | [PostgreSQL recovery](postgres-recovery.md) |
 
 I track the remaining DNS, proxy, storage, and Prometheus work from removing the AI apps in my [retirement checklist](migrations.md#local-ai-retirement).
@@ -109,11 +109,11 @@ I completed the `tank/Apps` migration and deleted that dataset. I use current ba
 
 ## Syncthing checks
 
-I use the private Syncthing web UI to check device connectivity and folder status. Office and Creative stay available locally while offline; I check that changes arrive after reconnecting over the LAN or WireGuard and review sync conflicts before removing files.
+I use the private Syncthing web UI to check device connectivity and folder status. I check that backups arrive after reconnecting over the LAN or WireGuard and review sync conflicts before removing files.
 
 For Aegis, I check that a new encrypted backup reaches `/sync/aegis`, Syncthing versioning is enabled for that folder, and `tank/backups/aegis` has daily snapshots with one-month retention. I keep this backup dataset isolated from Nextcloud and cron. A successful transfer does not prove I can restore the vault. My [backup notes](backups.md#aegis-backups) keep the recovery checks together.
 
-If a folder cannot sync, I compare its configured path with the [mount table](infrastructure.md#application-specific-paths), then check effective access for `568:568` on the affected dataset. I avoid recursive ownership changes across unrelated data. The Nextcloud Compose file includes read-only Office and Creative external mounts shared with cron. After a separately approved deployment, I check the External Storage entries and effective read access in Nextcloud; adding mounts alone does not configure those entries.
+If a folder cannot sync, I compare its configured path with the [mount table](infrastructure.md#application-specific-paths), then check effective access for `568:568` on the affected dataset. I avoid recursive ownership changes across unrelated data.
 
 ## Media stack setup
 

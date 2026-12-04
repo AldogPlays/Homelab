@@ -14,7 +14,7 @@ My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, D
 | --- | --- |
 | [Nextcloud](../nextcloud/compose.yaml) | Files, calendar, contacts, and bookmarks |
 | [Immich](../immich/compose.yaml) | Photo and video archive |
-| [Syncthing](../syncthing/compose.yaml) | Office and Creative folder synchronization; encrypted Aegis backup copies |
+| [Syncthing](../syncthing/compose.yaml) | Encrypted Aegis backup copies |
 | [Vaultwarden](../vaultwarden/compose.yaml) | Password vault |
 | [Joplin Server](../joplin/compose.yaml) | Notes synchronization |
 | [Actual Budget](../actual-budget/compose.yaml) | Budgeting with SimpleFIN imports |
@@ -22,11 +22,11 @@ My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, D
 
 ### Syncthing
 
-I run [Syncthing](../syncthing/compose.yaml) on TrueNAS for offline-first Office and Creative folders. I work on local files on my devices, then sync changes when connected over the LAN or WireGuard. I also use it to copy automatic encrypted Aegis backups from my phone. Aegis encrypts the backups before synchronization.
+I run [Syncthing](../syncthing/compose.yaml) on TrueNAS to copy automatic encrypted Aegis backups from my phone over the LAN or WireGuard. Aegis encrypts the backups before synchronization.
 
-The stack uses version `2.1.7` with UID/GID `568:568`. I keep its state under `appdata/syncthing`, separate from the [synchronized datasets](infrastructure.md#application-specific-paths). The web UI is at `https://syncthing.home.arpa`; file transfers use a separate [private connection](networking.md#syncthing).
+The stack uses version `2.1.7` with UID/GID `568:568`. I keep its state under `appdata/syncthing`, separate from the [synchronized backup dataset](infrastructure.md#application-specific-paths). The web UI is at `https://syncthing.home.arpa`; file transfers use a separate [private connection](networking.md#syncthing).
 
-My Nextcloud external storage integration uses read-only mounts at `/external/office` and `/external/creative`. The cron container inherits the same mounts, while Syncthing handles synchronization. I keep Aegis backups isolated from Nextcloud and protect their history with Syncthing versioning and daily ZFS snapshots retained for one month. Deployment of this Compose revision and the live External Storage entries have not been verified here.
+I keep Aegis backups isolated from Nextcloud and protect their history with Syncthing versioning and daily ZFS snapshots retained for one month.
 
 ## Media and games
 
@@ -94,7 +94,7 @@ I removed Lidarr and Shelfmark and cleaned up their Prowlarr connection. At the 
 | --- | --- |
 | Nextcloud | Web/files access, [DAVx5](https://github.com/bitfireAT/davx5-ose) for calendar/contacts, and [floccus](https://github.com/floccusaddon/floccus) for bookmarks |
 | Immich | Android photo/video uploads through the private HTTPS URL |
-| Syncthing | Local Office and Creative folders across devices; automatic encrypted Aegis backups from my phone |
+| Syncthing | Automatic encrypted Aegis backups from my phone |
 | Vaultwarden | Bitwarden clients through private HTTPS |
 | Joplin Server | Joplin clients for class, personal, and professional Markdown notes; Nextcloud is no longer the sync target |
 | Actual Budget | [Actual-Android](https://github.com/AldogPlays/Actual-Android), the Android client I built for my own budget server |
@@ -178,7 +178,7 @@ I keep app state and secrets outside Git. The [media mounts](#media-storage) and
 | [Navidrome](../navidrome/compose.yaml) | Application state and read-only shared music |
 | [Downtify](../downtify/compose.yaml) | SQLite/settings in the `appdata/downtify` dataset, mounted at `/data`; downloads in shared music |
 | [Crafty 4](../crafty-4/compose.yaml) | Configuration, servers, imports, logs, and backups in appdata |
-| [Syncthing](../syncthing/compose.yaml) | State in `appdata/syncthing`; files in `data/office`, `data/creative`, and `backups/aegis` |
+| [Syncthing](../syncthing/compose.yaml) | State in `appdata/syncthing`; backups in `backups/aegis` |
 | [Caddy](../caddy/compose.yaml) | Persistent CA/runtime state and the repository Caddyfile |
 | [code-server](../code-server/compose.yaml) | Persistent editor state; repository mounted at `/workspace` |
 | [qBittorrent + Gluetun](../qbittorrent/compose.yaml) | Shared network namespace, VPN port forwarding, and torrent storage |

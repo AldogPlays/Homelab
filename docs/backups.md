@@ -90,7 +90,7 @@ The November 29 Datasets view also still listed PufferPanel appdata. I keep its 
 
 I have Aegis create encrypted backups automatically on my phone and use Syncthing to copy them to `/mnt/tank/backups/aegis`. Encryption happens in Aegis before synchronization. I keep the password needed to restore them available separately.
 
-I keep Aegis backups isolated from Nextcloud. Syncthing versioning preserves earlier copies when remote changes replace or delete files, and daily ZFS snapshots retain dataset history for one month. A restore check from an encrypted backup is not yet recorded here. Office and Creative live under `tank/data` and fall within its recursive snapshot policy; I check their child-dataset snapshots separately.
+I keep Aegis backups isolated from Nextcloud. Syncthing versioning preserves earlier copies when remote changes replace or delete files, and daily ZFS snapshots retain dataset history for one month. A restore check from an encrypted backup is not yet recorded here.
 
 ## PostgreSQL logical backups
 

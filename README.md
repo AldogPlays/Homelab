@@ -25,7 +25,7 @@ I use Hermes to connect the lab, TrueNAS for apps and storage, and [Prometheus](
 | Area | Services |
 | --- | --- |
 | Personal cloud | Nextcloud for files, calendar, contacts, and bookmarks; Immich for photos and videos; Vaultwarden for passwords |
-| File synchronization | Syncthing for offline-first Office and Creative folders and automatic encrypted Aegis backups |
+| File synchronization | Syncthing for automatic encrypted Aegis backups |
 | Notes and budgeting | Joplin Server for notes synchronization; Actual Budget with SimpleFIN imports |
 | Media | Jellyfin for movies and TV; Audiobookshelf for purchased audiobooks; Navidrome for music |
 | Media automation | Sonarr for TV; Radarr for movies; Seerr for requests; Prowlarr for indexers; FlareSolverr for indexer challenges; Bazarr for subtitles; Profilarr for quality profiles; Cleanuparr for stalled-download cleanup and replacement searches |
@@ -39,7 +39,7 @@ I cover the apps, dependencies, and clients in my [service guide](docs/services.
 
 Cleanuparr returned to the Arr stack on November 29, 2026. By November 30, I had observed removals, replacement searches, and a replacement episode imported into Sonarr. My [current setup and remaining checks](docs/operations.md#cleanuparr-stalled-downloads) track the indexer and completed-download warnings. On December 2, I confirmed the [qBittorrent recovery helper](docs/operations.md#qbittorrent-vpn-recovery) was mounted and its API reachable, but a PIA certificate-name mismatch prevented port forwarding. The server updater completed without a reported error, and I reported that the setup looked good after the refresh/reapply procedure. The configuration includes periodic updates and automatic port synchronization; recovery through a subsequent restart still needs verification.
 
-I keep local copies of Office and Creative on my devices and sync changes through Syncthing over the LAN or WireGuard. My Nextcloud external storage integration uses read-only Office and Creative mounts, shared with cron. I keep automatic encrypted Aegis backups isolated from Nextcloud, with Syncthing versioning and daily ZFS snapshots retained for one month.
+I keep automatic encrypted Aegis backups isolated from Nextcloud, with Syncthing versioning and daily ZFS snapshots retained for one month.
 
 ## Documentation
 

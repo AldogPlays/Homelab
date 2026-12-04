@@ -16,5 +16,3 @@ services:
     volumes:
       - /mnt/tank/appdata/syncthing:/var/syncthing
       - /mnt/tank/backups/aegis:/sync/aegis
-      - /mnt/tank/data/office:/sync/office
-      - /mnt/tank/data/creative:/sync/creative
