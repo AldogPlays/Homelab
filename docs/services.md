@@ -2,7 +2,7 @@
 
 > [Homelab](../README.md)
 
-I keep 16 TrueNAS app stacks in this repository, including my [Arr stack](../arr/compose.yaml). I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
+I keep 18 TrueNAS app stack definitions in this repository (Quantum and ONLYOFFICE deployment verification is pending), including my [Arr stack](../arr/compose.yaml). I use this page to record what I run and which clients I connect. Each app name links to its Compose file, where I keep image versions, ports, mounts, and service identities—the users and groups the containers run as. I keep web names and proxy routes in my [Caddyfile](../caddy/Caddyfile).
 
 I removed Open WebUI, LiteLLM, and SearXNG from TrueNAS and this repository. I track the remaining DNS, proxy, and Prometheus cleanup in my [retirement notes](migrations.md#local-ai-retirement).
 
@@ -19,6 +19,16 @@ My [network notes](networking.md#local-and-remote-service-access) cover HTTPS, D
 | [Joplin Server](../joplin/compose.yaml) | Notes synchronization |
 | [Actual Budget](../actual-budget/compose.yaml) | Budgeting with SimpleFIN imports |
 | [LubeLogger](../lubelogger/compose.yaml) | Truck maintenance, modifications, and fuel |
+
+### FileBrowser Quantum
+
+[Quantum Compose](../quantum/compose.yaml) and its [configuration](../quantum/config.yaml) define the file browser and office integration. It runs as `568:568`, tracks the upstream `stable` image channel, and uses `https://quantum.home.arpa` through Caddy to `10.10.10.10:30082`. The ONLYOFFICE connection is configured in source; end-to-end save and restart checks still need confirmation. Follow the [Quantum setup walkthrough](operations.md#filebrowser-quantum-setup).
+
+Quantum has its own appdata and user-file datasets. It does not mount Nextcloud's `data/files`, Immich's `data/photos`, media, backups, or other apps' state. Password login is enabled and public signup is disabled. The initial Files source is shared by users created in Quantum; review scopes before adding other users.
+
+### ONLYOFFICE Docs Community Edition
+
+[ONLYOFFICE Compose](../onlyoffice/compose.yaml) provides the document editor for Quantum integration. It follows the official `onlyoffice/documentserver:latest` release channel, with `https://onlyoffice.home.arpa` proxying to `10.10.10.10:30083`. Runtime storage and the private JWT environment file live under `appdata/onlyoffice`; it has no direct user-file mount. It uses the image's default service initialization rather than forcing UID 568. See [installation and Quantum integration](operations.md#onlyoffice-docs-community-edition-setup). ONLYOFFICE was reported running on December 6, 2026; editor save-back and restart persistence have not been independently verified.
 
 ### Syncthing
 

@@ -443,3 +443,158 @@ git -C /workspace diff --check
 Preserve working credential helpers and SSH configuration. If authentication fails, inspect the relevant local configuration without sharing key contents or credential-bearing URLs. Review explicit file diffs before committing; `.gitignore` cannot detect a secret embedded inside a tracked file.
 
 </details>
+
+## FileBrowser Quantum setup
+
+Status: Quantum and ONLYOFFICE integration are configured in source. ONLYOFFICE was reported running on December 6, 2026; end-to-end editing, restart persistence, and backup coverage still need confirmation. The steps below document installation and recovery prerequisites. The files in this repository are already visible at `/mnt/tank/stacks` on TrueNAS; a Git commit/push is not required to install locally.
+
+### 1. Create the storage
+
+In TrueNAS **Datasets**, create these children under the existing parents:
+
+| Parent | New child | Resulting dataset | Purpose / container mount |
+| --- | --- | --- | --- |
+| `tank/appdata` | `quantum` | `tank/appdata/quantum` | SQLite database and cache at `/home/filebrowser/data` |
+| `tank/data` | `quantum` | `tank/data/quantum` | Uploaded/user files at `/files` |
+
+Use the **Apps** preset and give `apps:apps` (UID/GID `568:568`) read/write/traverse access on each new dataset, with inheritance for new files/directories. Check effective access through the parent directories. Apply permissions only to these new datasets, not recursively to `tank`, `appdata`, or `data`. No SMB share is required. Inherit the existing compression settings and leave deduplication off.
+
+If either path already exists, inspect its dataset status before proceeding. Do not delete or hide existing contents by creating a dataset over an ordinary directory; follow [the existing-path procedure](troubleshooting.md#dataset-creation-reports-an-existing-path).
+
+Reuse the existing `tank/stacks` dataset for the repository's `quantum` directory; it is an ordinary directory, not a new dataset. Do not reuse `tank/data/files`: that holds Nextcloud-managed files. Direct modifications there bypass Nextcloud's file index. Leave Immich's managed photo storage alone too. For future media browsing, reuse `tank/data/media` through an explicit additional mount (initially read-only) and matching Quantum source; keep its hardlink layout intact.
+
+Before initial installation, create Quantum's private `onlyoffice.env` as described under [Connect Quantum when ready](#connect-quantum-when-ready). Its Compose definition now requires this file even for the first start. Reuse the existing shared JWT secret when reinstalling.
+
+On the **TrueNAS host**, verify the datasets and effective access:
+
+```bash
+sudo zfs list -o name,mountpoint tank/appdata/quantum tank/data/quantum
+sudo setpriv --reuid=568 --regid=568 --clear-groups sh -c '
+  for path in /mnt/tank/appdata/quantum /mnt/tank/data/quantum; do
+    test -r "$path" && test -w "$path" && test -x "$path" || exit 1
+  done
+  test -r /mnt/tank/stacks/quantum/config.yaml
+'
+sudo ss -ltn 'sport = :30082'
+sudo docker compose -f /mnt/tank/stacks/quantum/compose.yaml config --quiet
+```
+
+The port check should show no listener. Also check existing TrueNAS app port allocations, including stopped apps. Stop if another app owns port 30082. Bind mounts have `create_host_path: false` so missing storage fails instead of silently creating directories; that does not itself verify ZFS dataset identity.
+
+### 2. Install the TrueNAS app
+
+Open **Apps → Install via YAML**, name the app **quantum**, and enter:
+
+```yaml
+include:
+  - path: /mnt/tank/stacks/quantum/compose.yaml
+```
+
+Save/install and wait for the app to become healthy. Manage future changes through this same TrueNAS app's Edit/Save flow; do not create a second project with `docker compose up`. The image tracks the upstream stable release channel, not an immutable digest; review updates before pulling.
+
+### 3. Add DNS and load the Caddy route
+
+In Hermes's existing local DNS configuration, add `quantum.home.arpa` pointing to `10.10.10.10`. This matches the lab's other private names; no public DNS or router port forwarding is needed.
+
+On TrueNAS, confirm the current Caddy container name with `sudo docker ps --format '{{.Names}}'`. The following commands use the existing documented name. Compare the hashes before validation/reload:
+
+```bash
+sudo sha256sum /mnt/tank/stacks/caddy/Caddyfile
+sudo docker exec ix-caddy-caddy-1 sha256sum /etc/caddy/Caddyfile
+sudo docker exec ix-caddy-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+```
+
+Both hashes must match and validation must pass. If the container sees an old file, use [the Caddy bind-mount troubleshooting procedure](troubleshooting.md#caddy-route-present-on-host-but-missing-in-container) before proceeding. When ready to apply the route:
+
+```bash
+sudo docker exec ix-caddy-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+```
+
+Preserve Caddy's existing CA state. Clients need to trust the existing public Caddy root certificate, just as for the other `.home.arpa` services.
+
+### 4. First login and verification
+
+Open Quantum's logs privately in the TrueNAS UI and find the one-time initial admin password. Do not paste logs/passwords into chat or Git. Open **https://quantum.home.arpa**, log in as **admin**, and set a new password when prompted. Save it in the password manager. No admin password is embedded in Compose/config, so startup does not reset a password changed through the UI.
+
+Upload a disposable file, download it and compare the contents, then rename and delete it. Verify Files points at the new user-data dataset and no other app data is exposed. Reapply/restart Quantum through TrueNAS and verify login and retained files survive. Confirm container health. If adding other users, restrict their scopes and permissions first: the configured Files source is enabled for all new users and does not automatically create private per-user folders.
+
+The configuration is mounted read-only from Git. Make server/source/auth changes in `quantum/config.yaml`, then reapply the app; do not put secrets there or use a UI action that saves secrets/configuration back to that file. User accounts and application state persist in appdata.
+
+### 5. Recovery and snapshots
+
+Verify the new datasets are included in the existing recursive `tank/appdata` and `tank/data` snapshot tasks and that successful child snapshots exist. The intended schedules are in [backups](backups.md#snapshot-policy); coverage has not been checked for Quantum. SQLite is outside the PostgreSQL export job. For a consistent recovery point, stop Quantum through TrueNAS before snapshotting its appdata and files together, then start it again. Test recovery of both into separate locations. Local snapshots do not survive loss of `tank`.
+
+If installation fails, stop Quantum in TrueNAS and retain both datasets while diagnosing. Remove only its route/DNS record if abandoning the installation; keep the other Caddy routes and CA state intact.
+
+Upstream references: [Docker setup and first login](https://filebrowserquantum.com/en/docs/getting-started/docker/), [source configuration](https://filebrowserquantum.com/en/docs/configuration/sources/), [password authentication](https://filebrowserquantum.com/en/docs/configuration/authentication/password/), and [server configuration](https://filebrowserquantum.com/en/docs/configuration/server/).
+
+## ONLYOFFICE Docs Community Edition setup
+
+Status: ONLYOFFICE reported running on December 6, 2026. Quantum integration URLs and its private environment-file reference are now configured in source; secret-file setup, Quantum reapplication, and end-to-end save verification remain pending. The official `onlyoffice/documentserver:latest` tag follows released Docs builds and can be pulled through TrueNAS updates; review release/migration notes before updating.
+
+### Storage and secret
+
+Create **tank/appdata/onlyoffice** in TrueNAS Datasets, under the existing appdata parent. Use a Generic dataset with POSIX permissions so the image's root startup can initialize ownership for its internal services. Do not force `568:568` or apply Quantum's ownership recursively here. If the path already exists, inspect it and preserve its contents before creating a dataset. Create ordinary directories `data`, `logs`, and `lib` inside this dataset on the TrueNAS host:
+
+```bash
+sudo zfs list -o name,mountpoint tank/appdata/onlyoffice
+sudo mkdir -p /mnt/tank/appdata/onlyoffice/{data,logs,lib}
+```
+
+There is no new user-data dataset: original documents stay in Quantum's `tank/data/quantum`. ONLYOFFICE retrieves and saves them through Quantum's API. Allow capacity for temporary document copies and logs in appdata, and verify recursive appdata snapshot coverage. The image's current Community storage layout is described in the [official Docker README](https://github.com/ONLYOFFICE/Docker-DocumentServer#storing-data).
+
+Create a long random secret in your password manager. Using a private editor on TrueNAS, create `/mnt/tank/appdata/onlyoffice/onlyoffice.env` containing `JWT_SECRET=` followed by that value. Make it root-owned and mode 600. Keep the value stable across updates and out of Git/chat. Do not leave it empty: an automatically generated replacement would break integration. Compose requires this environment file before installation.
+
+### Install and proxy
+
+On TrueNAS, check the host port is unused and validate without printing resolved secrets:
+
+```bash
+sudo ss -ltn 'sport = :30083'
+sudo docker compose -f /mnt/tank/stacks/onlyoffice/compose.yaml config --quiet
+```
+
+Check stopped apps' port allocations too. In **Apps → Install via YAML**, name the app **onlyoffice** and enter:
+
+```yaml
+include:
+  - path: /mnt/tank/stacks/onlyoffice/compose.yaml
+```
+
+Allow several minutes for initialization. Add Hermes DNS `onlyoffice.home.arpa → 10.10.10.10`. Compare host/container Caddyfile hashes, validate, then reload using the [Quantum proxy steps](#3-add-dns-and-load-the-caddy-route). Preserve the existing CA state. The browser must trust that CA for both Quantum and ONLYOFFICE.
+
+Verify `https://onlyoffice.home.arpa/healthcheck` returns `true`. ONLYOFFICE Docs is an editor backend; it does not provide a separate file-manager login. The default landing page does not prove document saving works. Keep access private to the LAN/WireGuard.
+
+### Connect Quantum when ready
+
+Create `/mnt/tank/appdata/quantum/onlyoffice.env` privately with `FILEBROWSER_ONLYOFFICE_SECRET=` followed by exactly the same JWT secret. Keep it root-owned, mode 600; Compose reads it on the host. Quantum Compose now contains this reference under `services.quantum` (do not add it twice):
+
+```yaml
+    env_file:
+      - /mnt/tank/appdata/quantum/onlyoffice.env
+```
+
+The following integration URLs are already configured in `quantum/config.yaml`. The fragment omits the other existing settings; do not replace the complete configuration with it:
+
+```yaml
+http:
+  # Keep the existing listen, port and externalUrl fields.
+  internalUrl: http://10.10.10.10:30082
+
+integrations:
+  office:
+    url: https://onlyoffice.home.arpa
+    internalUrl: http://10.10.10.10:30083
+```
+
+The browser uses HTTPS; the servers communicate over the private LAN ports. This avoids requiring the containers to trust Caddy's private CA, without disabling certificate verification. ONLYOFFICE's `ALLOW_PRIVATE_IP_ADDRESS` setting permits the private callback/download address; metadata addresses remain blocked. There is no shared Docker network requirement, but both containers must reach these host ports. Never put the JWT secret in the tracked YAML or save it through a UI action that writes configuration there.
+
+Validate Quantum Compose quietly, then reapply the existing Quantum app in TrueNAS. Open a disposable DOCX through Quantum, edit it, close the editor and allow the save callback to complete. Reopen and download the document to verify the change reached Quantum's storage. Repeat after restarting the apps. A working editor or healthcheck alone does not prove save-back works. Check user/source modify permissions if editing is unavailable.
+
+### Updates and recovery
+
+Manage both apps through TrueNAS. Before updates, close active editing sessions and verify saves have reached Quantum, then preserve appdata and document snapshots. Keep the shared JWT secret unchanged. Protect originals with Quantum's data snapshots and test recovery; ONLYOFFICE's temporary cache is not a document backup. To disable integration, remove the office integration block from Quantum and reapply it; keep stored datasets while diagnosing.
+
+Local YAML parsing and source consistency checks do not replace native Compose/Caddy validation or end-to-end runtime testing on TrueNAS. ONLYOFFICE startup is user-reported; this configuration change has not reapplied Quantum or verified runtime integration.
+
+References: [ONLYOFFICE installation](https://helpcenter.onlyoffice.com/docs/installation/community/docker/installing/install), [release-image updates](https://helpcenter.onlyoffice.com/docs/installation/community/docker/update), and [Quantum integration settings](https://filebrowserquantum.com/en/docs/integrations/office/configuration/).

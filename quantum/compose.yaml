@@ -1,0 +1,46 @@
+services:
+  quantum:
+    image: ghcr.io/gtsteffaniak/filebrowser:stable
+    restart: unless-stopped
+    user: "568:568"
+
+    env_file:
+      - /mnt/tank/appdata/quantum/onlyoffice.env
+
+    environment:
+      TZ: America/Los_Angeles
+      FILEBROWSER_CONFIG: /etc/filebrowser/config.yaml
+
+    ports:
+      - "10.10.10.10:30082:8080"
+
+    volumes:
+      - type: bind
+        source: /mnt/tank/stacks/quantum/config.yaml
+        target: /etc/filebrowser/config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/appdata/quantum
+        target: /home/filebrowser/data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/data/quantum
+        target: /files
+        bind:
+          create_host_path: false
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

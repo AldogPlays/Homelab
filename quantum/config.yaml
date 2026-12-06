@@ -1,0 +1,31 @@
+# FileBrowser Quantum v2.0 configuration; keep credentials out of this file.
+# This file is mounted read-only. Edit configuration here and reapply the app.
+http:
+  listen: 0.0.0.0
+  port: 8080
+  externalUrl: https://quantum.home.arpa
+  internalUrl: http://10.10.10.10:30082
+
+server:
+  database:
+    path: /home/filebrowser/data/database.sqlite
+  cacheDir: /home/filebrowser/data/tmp
+  sources:
+    - path: /files
+      name: Files
+      config:
+        defaultEnabled: true
+
+auth:
+  methods:
+    password:
+      enabled: true
+      signup: false
+      minLength: 12
+# With no configured admin password, first startup generates a one-time password.
+
+# JWT secret is supplied by FILEBROWSER_ONLYOFFICE_SECRET in the private env file.
+integrations:
+  office:
+    url: https://onlyoffice.home.arpa
+    internalUrl: http://10.10.10.10:30083

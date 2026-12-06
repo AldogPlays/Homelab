@@ -156,3 +156,17 @@ cleanuparr.home.arpa {
 
     reverse_proxy http://10.10.10.10:11011
 }
+
+# FileBrowser Quantum: private HTTPS.
+quantum.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:30082
+}
+
+# ONLYOFFICE Docs Community Edition: Quantum document editor.
+onlyoffice.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:30083
+}

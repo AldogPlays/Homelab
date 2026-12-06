@@ -1,0 +1,49 @@
+services:
+  onlyoffice:
+    # Official Community Edition release channel; supports image updates in TrueNAS.
+    image: onlyoffice/documentserver:latest
+    restart: unless-stopped
+    stop_grace_period: 60s
+    # Keep the image's default identity: its entrypoint initializes service ownership.
+    env_file:
+      - /mnt/tank/appdata/onlyoffice/onlyoffice.env
+    environment:
+      TZ: America/Los_Angeles
+      JWT_ENABLED: "true"
+      JWT_HEADER: Authorization
+      # Quantum's download/callback URL is on the private LAN.
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+      ALLOW_META_IP_ADDRESS: "false"
+
+    ports:
+      - "10.10.10.10:30083:80"
+
+    volumes:
+      - type: bind
+        source: /mnt/tank/appdata/onlyoffice/data
+        target: /var/www/onlyoffice/Data
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/appdata/onlyoffice/logs
+        target: /var/log/onlyoffice
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/tank/appdata/onlyoffice/lib
+        target: /var/lib/onlyoffice
+        bind:
+          create_host_path: false
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/healthcheck"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      retries: 5
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
