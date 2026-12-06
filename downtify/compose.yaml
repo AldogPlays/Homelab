@@ -3,7 +3,7 @@
 # Release and registry manifest verified 2026-11-23; runtime validation pending.
 services:
   downtify:
-    image: ghcr.io/henriquesebastiao/downtify:3.14.0@sha256:5f288efa615440aaa441798015de640da037e85e42d9ed790eb0138b5992eabd
+    image: ghcr.io/henriquesebastiao/downtify:3
     restart: unless-stopped
     user: "568:568"
 

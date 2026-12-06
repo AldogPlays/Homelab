@@ -1,9 +1,9 @@
 # One TrueNAS app; setup: ../docs/operations.md#media-stack-setup.
-# Version and manifest pins verified 2026-11-07; application onboarding is required.
+# Stable update tracks; review release notes before updating this whole TrueNAS app.
 # Importers share /data for hardlinks. Unrelated libraries are overlaid read-only.
 services:
   sonarr:
-    image: "ghcr.io/linuxserver/sonarr:4.0.20.3014-ls4@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571"
+    image: "ghcr.io/linuxserver/sonarr:latest"
     restart: "unless-stopped"
     environment:
       PUID: "568"
@@ -45,7 +45,7 @@ services:
         max-size: "10m"
         max-file: "3"
   radarr:
-    image: "ghcr.io/linuxserver/radarr:6.4.4.10685-ls325@sha256:ade5937813c6ae415b29db729386e53fea3ecf067a019849bafbe2d2a6ec02ba"
+    image: "ghcr.io/linuxserver/radarr:latest"
     restart: "unless-stopped"
     environment:
       PUID: "568"
@@ -87,7 +87,7 @@ services:
         max-size: "10m"
         max-file: "3"
   prowlarr:
-    image: "ghcr.io/linuxserver/prowlarr:2.7.0.5723-ls167@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf"
+    image: "ghcr.io/linuxserver/prowlarr:latest"
     restart: "unless-stopped"
     environment:
       PUID: "568"
@@ -108,10 +108,10 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-  # Official version and manifest verified 2026-11-08.
+  # Official release channel; no persistent application state.
   # Internal Prowlarr helper; the image supplies its own non-root user.
   flaresolverr:
-    image: "ghcr.io/flaresolverr/flaresolverr:v3.5.2@sha256:c80ae007ce2ccdcd217a12426e4f039ef763ff90738c808d38810c3e59323767"
+    image: "ghcr.io/flaresolverr/flaresolverr:latest"
     restart: "unless-stopped"
     environment:
       TZ: "America/Los_Angeles"
@@ -137,7 +137,7 @@ services:
         max-size: "10m"
         max-file: "3"
   bazarr:
-    image: "ghcr.io/linuxserver/bazarr:v1.6.2-ls371@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54"
+    image: "ghcr.io/linuxserver/bazarr:latest"
     restart: "unless-stopped"
     environment:
       PUID: "568"
@@ -171,7 +171,7 @@ services:
         max-size: "10m"
         max-file: "3"
   seerr:
-    image: "ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be"
+    image: "ghcr.io/seerr-team/seerr:v3"
     restart: "unless-stopped"
     environment:
       TZ: "America/Los_Angeles"
@@ -210,7 +210,7 @@ services:
       interval: "30s"
       retries: 3
   profilarr:
-    image: "ghcr.io/dictionarry-hub/profilarr:2.3.1@sha256:352e42dec74ecfd68d13bb198fbc6d9346e3a8c55003026e1814e59319a2176d"
+    image: "ghcr.io/dictionarry-hub/profilarr:2"
     restart: "unless-stopped"
     environment:
       PUID: "568"
@@ -233,11 +233,11 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-  # Official 2.11.3 version and manifest verified 2026-11-29.
+  # Minor releases can break compatibility; review before advancing beyond 2.11.
   # Dedicated dataset mounted at /config; preserve retired state separately.
   # Setup, cleanup policy, and verification: ../docs/operations.md#cleanuparr-stalled-downloads.
   cleanuparr:
-    image: "ghcr.io/cleanuparr/cleanuparr:2.11.3@sha256:cdfeff21366be8a1018b90af9e98467f555ace2b738a5a50961546bdf673c1f5"
+    image: "ghcr.io/cleanuparr/cleanuparr:2.11"
     restart: "unless-stopped"
     user: "568:568"
     environment:

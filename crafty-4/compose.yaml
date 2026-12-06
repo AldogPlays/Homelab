@@ -1,6 +1,6 @@
 services:
   crafty-4:
-    image: arcadiatechnology/crafty-4:4.11.0
+    image: arcadiatechnology/crafty-4:latest
     restart: unless-stopped
     user: "1000:1000"
 

@@ -1,3 +1,3 @@
-FROM nextcloud:35.0.2@sha256:89af7ee7a96ff5e9668280566209268ae6b2d02327f6ef6d56f6d68228cf9431
+FROM nextcloud:35.0.3@sha256:8b59ac6b521409e84ae084429f1cc9e4b381aa39d836ac38f7a03e9fb913fd9f
 RUN apt-get update -o APT::Update::Error-Mode=any
 RUN apt-get install -y --no-install-recommends ffmpeg

@@ -2,7 +2,7 @@ name: immich
 
 services:
   server:
-    image: ghcr.io/immich-app/immich-server:v3.3.5@sha256:485d546a2e31d6a8b4db8423fcba5c109de8c218d93410af115fd1ccfc4352a6
+    image: ghcr.io/immich-app/immich-server:v3
     user: "568:568"
     restart: unless-stopped
     env_file:
@@ -24,7 +24,8 @@ services:
       retries: 5
 
   machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.3.5-openvino@sha256:1dbac7f811b51b80c55ee0cf678e0089d3532c798f14a65747d5d7b473a4f9d6
+    # Track stable v3 with the server; OpenVINO builds may lag (see immich-app/immich#33470).
+    image: ghcr.io/immich-app/immich-machine-learning:v3-openvino
     user: "568:568"
     restart: unless-stopped
     env_file:
@@ -56,7 +57,7 @@ services:
       retries: 10
 
   redis:
-    image: ghcr.io/valkey-io/valkey:9.1.3@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7
+    image: ghcr.io/valkey-io/valkey:9.2
     user: "568:568"
     restart: unless-stopped
     env_file:
