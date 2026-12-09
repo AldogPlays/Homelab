@@ -5,9 +5,10 @@ services:
     user: "1000:1000"
 
     ports:
-      - "30146:8443"
+      - "8443:8443"
+      - "25565:25565"
+      - "24454:24454/udp"
       - "8100:8100"
-      - "25500-25600:25500-25600/tcp"
 
     volumes:
       - /mnt/tank/appdata/crafty-4/config:/crafty/app/config
