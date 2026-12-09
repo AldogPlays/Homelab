@@ -76,6 +76,12 @@ crafty-4.home.arpa {
     }
 }
 
+bluemap.home.arpa {
+    tls internal
+
+    reverse_proxy http://10.10.10.10:8100
+}
+
 vaultwarden.home.arpa {
     tls internal
 
